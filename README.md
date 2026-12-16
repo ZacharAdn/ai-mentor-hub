@@ -22,6 +22,7 @@ The repo is also published via GitHub Pages: <https://zacharadn.github.io/ai-men
 | Guide | Topic |
 |-------|-------|
 | [logistic-regression.html](interactive-ml-concepts/logistic-regression.html) | Logistic regression with live sliders and scatter plots |
+| [logistic-regression-spam.html](interactive-ml-concepts/logistic-regression-spam.html) | Logistic regression on SMS spam — word weights, sigmoid, threshold, toy training (real weights from the Ariel SMS demo) |
 | [how-models-learn.html](interactive-ml-concepts/how-models-learn.html) | How models learn, step by step — logistic line nudged per-point, tree built split-by-split, forest voting (real in-browser training) |
 | [decision-tree.html](interactive-ml-concepts/decision-tree.html) | Decision trees and overfitting — tree-depth slider |
 | [overfitting-explorer.html](interactive-ml-concepts/overfitting-explorer.html) | Overfitting, validation set, leakage & model comparison — real in-browser models, live decision boundary, train/test U-curve |

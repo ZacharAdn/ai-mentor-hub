@@ -1,0 +1,661 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Logistic Regression: איך מזהים ספאם</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg-primary:#0f172a; --bg-card:#1e293b; --border:#334155; --border-hover:#475569;
+  --text-primary:#e2e8f0; --text-secondary:#cbd5e1; --text-muted:#94a3b8;
+  --accent-purple:#818cf8; --accent-violet:#c084fc; --accent-pink:#f472b6;
+  --accent-indigo:#6366f1; --accent-bright:#8b5cf6;
+  --spam:#f87171; --ham:#4ade80; --neutral:#64748b;
+  --bg-deep:#0b1222; --glass:rgba(30,41,59,.9);
+  --shadow-card:0 4px 24px rgba(0,0,0,.3); --shadow-pop:0 4px 20px rgba(0,0,0,.4);
+  --btn-text:#ffffff;
+}
+html[data-theme="light"]{
+  --bg-primary:#f4f6fa; --bg-card:#ffffff; --border:#d9e0ea; --border-hover:#b6c2d4;
+  --text-primary:#16233c; --text-secondary:#33415e; --text-muted:#5d6b85;
+  --accent-purple:#4f46e5; --accent-violet:#7c3aed; --accent-pink:#db2777;
+  --accent-indigo:#4f46e5; --accent-bright:#7c3aed;
+  --spam:#dc2626; --ham:#16a34a; --neutral:#94a3b8;
+  --bg-deep:#eaeef7; --glass:rgba(255,255,255,.92);
+  --shadow-card:0 4px 24px rgba(23,37,84,.08); --shadow-pop:0 4px 20px rgba(23,37,84,.14);
+}
+*{box-sizing:border-box; margin:0; padding:0;}
+html{scroll-behavior:smooth;}
+body{font-family:'Heebo',system-ui,-apple-system,sans-serif; background:var(--bg-primary); color:var(--text-secondary); line-height:1.75; font-size:1.05rem; transition:background .3s,color .3s;}
+.wrap{max-width:980px; margin:0 auto; padding:0 1.25rem;}
+section{padding:3rem 0 1rem;}
+h1,h2,h3{color:var(--text-primary); line-height:1.3;}
+h2{font-size:1.75rem; margin-bottom:.6rem; background:linear-gradient(135deg,var(--accent-purple),var(--accent-violet)); -webkit-background-clip:text; background-clip:text; color:transparent; display:inline-block;}
+.lead{color:var(--text-secondary); margin-bottom:1.2rem; max-width:52rem;}
+strong{color:var(--text-primary);}
+code{font-family:ui-monospace,Menlo,monospace; font-size:.9em; background:var(--bg-deep); border:1px solid var(--border); border-radius:6px; padding:.05rem .35rem; direction:ltr; unicode-bidi:isolate;}
+.num{direction:ltr; unicode-bidi:isolate; font-variant-numeric:tabular-nums; font-weight:600;}
+.en{direction:ltr; unicode-bidi:isolate;}
+
+/* top bar */
+.lang-toggle{position:fixed; top:1.2rem; inset-inline-end:1.5rem; z-index:1000; display:flex; background:var(--glass); backdrop-filter:blur(12px); border-radius:12px; border:1px solid var(--border); overflow:hidden; box-shadow:var(--shadow-pop);}
+.lang-btn{background:transparent; border:none; color:var(--text-muted); padding:.55rem 1rem; cursor:pointer; font-family:inherit; font-size:.92rem; font-weight:600;}
+.lang-btn.active{background:linear-gradient(135deg,var(--accent-indigo),var(--accent-bright)); color:var(--btn-text);}
+.theme-btn{background:transparent; border:none; border-inline-start:1px solid var(--border); color:var(--text-muted); padding:.55rem .9rem; cursor:pointer; font-size:1rem; line-height:1;}
+
+/* hero */
+.hero{padding:5.5rem 0 2rem; text-align:center;}
+.kicker{display:inline-block; font-size:.85rem; font-weight:600; color:var(--accent-violet); border:1px solid var(--border); background:var(--bg-card); padding:.25rem .9rem; border-radius:999px; margin-bottom:1rem;}
+.hero h1{font-size:2.6rem; font-weight:800; margin-bottom:.8rem;}
+.hero h1 .grad{background:linear-gradient(135deg,var(--accent-indigo),var(--accent-violet),var(--accent-pink)); -webkit-background-clip:text; background-clip:text; color:transparent;}
+.hero p{max-width:40rem; margin:0 auto; font-size:1.15rem;}
+
+.card{background:var(--bg-card); border:1px solid var(--border); border-radius:16px; padding:1.6rem; box-shadow:var(--shadow-card); margin:1rem 0;}
+.grid3{display:grid; grid-template-columns:repeat(3,1fr); gap:1rem;}
+.analogy{background:var(--bg-card); border:1px solid var(--border); border-radius:14px; padding:1.3rem; box-shadow:var(--shadow-card); transition:transform .2s,border-color .2s;}
+.analogy:hover{transform:translateY(-3px); border-color:var(--accent-purple);}
+.analogy .ico{font-size:1.8rem;}
+.analogy h3{font-size:1.1rem; color:var(--accent-pink); margin:.3rem 0;}
+.analogy p{font-size:.97rem;}
+
+/* pipeline */
+.stages{display:grid; grid-template-columns:repeat(5,1fr); gap:.6rem; margin-bottom:1rem;}
+.stage{background:var(--bg-card); border:2px solid var(--border); border-radius:12px; padding:.8rem .6rem; text-align:center; cursor:pointer; font-family:inherit; color:var(--text-secondary); transition:all .2s;}
+.stage:hover{border-color:var(--border-hover);}
+.stage.active{border-color:var(--accent-indigo); box-shadow:0 0 0 3px color-mix(in srgb,var(--accent-indigo) 18%,transparent);}
+.stage .n{display:inline-flex; align-items:center; justify-content:center; width:1.8rem; height:1.8rem; border-radius:50%; background:linear-gradient(135deg,var(--accent-indigo),var(--accent-bright)); color:var(--btn-text); font-weight:700; font-size:.9rem; margin-bottom:.3rem;}
+.stage .t{display:block; font-weight:600; font-size:.95rem; color:var(--text-primary);}
+.sample{direction:ltr; text-align:left; font-family:ui-monospace,Menlo,monospace; font-size:.92rem; background:var(--bg-deep); border:1px dashed var(--border-hover); border-radius:10px; padding:.7rem 1rem; margin:.2rem 0 1rem; color:var(--text-primary);}
+#stageDetail h3{color:var(--accent-pink); margin-bottom:.4rem;}
+#stageDetail p{margin-bottom:.6rem;}
+
+/* chips */
+.chips{direction:ltr; display:flex; flex-wrap:wrap; gap:.4rem; margin:.5rem 0;}
+.chip{--a:.3; display:inline-flex; align-items:baseline; gap:.35rem; padding:.22rem .6rem; border-radius:8px; font-family:ui-monospace,Menlo,monospace; font-size:.9rem; border:1px solid var(--border); color:var(--text-primary); transition:all .25s;}
+.chip small{font-size:.78rem; font-weight:700;}
+.chip.pos{background:color-mix(in srgb,var(--spam) calc(var(--a)*100%),transparent); border-color:color-mix(in srgb,var(--spam) 60%,transparent);}
+.chip.neg{background:color-mix(in srgb,var(--ham) calc(var(--a)*100%),transparent); border-color:color-mix(in srgb,var(--ham) 60%,transparent);}
+.chip.unk{opacity:.55; border-style:dashed;}
+.chip.pos small{color:var(--spam);} .chip.neg small{color:var(--ham);} .chip.unk small{color:var(--text-muted);}
+html[data-theme="light"] .chip.pos small, html[data-theme="light"] .chip.neg small{filter:brightness(.8);}
+
+/* demo */
+.examples{display:flex; flex-wrap:wrap; gap:.5rem; margin-bottom:1rem;}
+.ex-btn{font-family:inherit; font-size:.9rem; font-weight:600; padding:.4rem .9rem; border-radius:999px; border:1px solid var(--border); background:var(--bg-deep); color:var(--text-secondary); cursor:pointer; transition:all .2s;}
+.ex-btn:hover{border-color:var(--accent-purple); color:var(--text-primary);}
+.ex-btn.active{background:linear-gradient(135deg,var(--accent-indigo),var(--accent-bright)); color:var(--btn-text); border-color:transparent;}
+label.lbl{display:block; font-weight:600; color:var(--text-primary); margin-bottom:.3rem; font-size:.95rem;}
+textarea{width:100%; direction:ltr; text-align:left; font-family:ui-monospace,Menlo,monospace; font-size:.95rem; padding:.7rem .9rem; border-radius:10px; border:1px solid var(--border); background:var(--bg-deep); color:var(--text-primary); resize:vertical; min-height:5.6rem;}
+textarea:focus{outline:2px solid var(--accent-indigo); border-color:transparent;}
+.hint{font-size:.85rem; color:var(--text-muted);}
+.demo-grid{display:grid; grid-template-columns:1.1fr 1fr; gap:1.2rem; margin-top:1.2rem;}
+.panel{background:var(--bg-deep); border:1px solid var(--border); border-radius:12px; padding:1rem 1.1rem;}
+.panel h3{font-size:1rem; margin-bottom:.5rem;}
+.ledger{width:100%; border-collapse:collapse; font-size:.95rem;}
+.ledger td{padding:.35rem 0; border-bottom:1px solid var(--border);}
+.ledger td:last-child{text-align:left; width:5.5rem;}
+.ledger tr.total td{border-bottom:none; font-weight:700; color:var(--text-primary); font-size:1.05rem; padding-top:.55rem;}
+.tug{position:relative; height:16px; border-radius:8px; background:var(--border); margin:.7rem 0 .2rem; overflow:hidden; direction:ltr;}
+.tug .mid{position:absolute; left:50%; top:0; bottom:0; width:2px; background:var(--text-muted);}
+.tug .bar{position:absolute; top:0; bottom:0; transition:all .35s;}
+.tug-lbl{display:flex; justify-content:space-between; font-size:.78rem; color:var(--text-muted); direction:ltr;}
+.prob{text-align:center; margin:.4rem 0;}
+.prob .big{font-size:2.6rem; font-weight:800; line-height:1.1;}
+.prob .cap{font-size:.9rem; color:var(--text-muted);}
+svg text{font-family:'Heebo',system-ui,sans-serif;}
+.svg-axis{stroke:var(--border-hover); stroke-width:1;}
+.svg-grid{stroke:var(--border); stroke-width:1; stroke-dasharray:3 4;}
+.svg-curve{fill:none; stroke:url(#sigGrad); stroke-width:3.5;}
+.svg-thr{stroke:var(--accent-pink); stroke-width:1.5; stroke-dasharray:6 4;}
+.svg-lbl{fill:var(--text-muted); font-size:11px;}
+.svg-lbl-strong{fill:var(--text-primary); font-size:12px; font-weight:700;}
+.svg-dot{stroke:var(--bg-card); stroke-width:3; transition:all .35s;}
+.svg-guide{stroke:var(--text-muted); stroke-width:1; stroke-dasharray:2 3;}
+.stop-a{stop-color:var(--ham);} .stop-b{stop-color:var(--spam);}
+.thr-row{display:flex; align-items:center; gap:.8rem; margin-top:.6rem;}
+.thr-row input{flex:1; accent-color:var(--accent-indigo);}
+.verdict{margin-top:.8rem; padding:.7rem 1rem; border-radius:10px; font-weight:700; text-align:center; font-size:1.05rem; transition:all .3s;}
+.verdict.spam{background:color-mix(in srgb,var(--spam) 16%,transparent); color:var(--spam); border:1px solid color-mix(in srgb,var(--spam) 45%,transparent);}
+.verdict.ham{background:color-mix(in srgb,var(--ham) 16%,transparent); color:var(--ham); border:1px solid color-mix(in srgb,var(--ham) 45%,transparent);}
+html[data-theme="light"] .verdict{filter:saturate(1.1) brightness(.9);}
+.truth{margin-top:.6rem; font-size:.93rem; text-align:center;}
+.truth.bad{color:var(--accent-pink);}
+
+/* training */
+.train-grid{display:grid; grid-template-columns:1.25fr 1fr; gap:1.2rem;}
+.msg-row{display:grid; grid-template-columns:1fr 6.5rem 3.2rem; align-items:center; gap:.6rem; padding:.35rem 0; border-bottom:1px solid var(--border);}
+.msg-row:last-child{border-bottom:none;}
+.msg-txt{direction:ltr; text-align:left; font-family:ui-monospace,Menlo,monospace; font-size:.85rem; color:var(--text-primary);}
+.tag{font-size:.7rem; font-weight:700; padding:.05rem .4rem; border-radius:5px; margin-inline-start:.3rem; font-family:'Heebo',sans-serif;}
+.tag.s{color:var(--spam); border:1px solid var(--spam);} .tag.h{color:var(--ham); border:1px solid var(--ham);}
+.pbar{height:10px; background:var(--border); border-radius:5px; overflow:hidden; direction:ltr; position:relative;}
+.pbar i{display:block; height:100%; transition:width .35s,background .35s;}
+.pbar::after{content:""; position:absolute; left:50%; top:-2px; bottom:-2px; width:1px; background:var(--text-muted);}
+.pval{font-size:.82rem; text-align:left; direction:ltr;}
+.ok{color:var(--ham);} .no{color:var(--spam);}
+.w-row{display:grid; grid-template-columns:3.6rem 1fr 3.4rem; align-items:center; gap:.5rem; padding:.28rem 0; direction:ltr;}
+.w-name{font-family:ui-monospace,Menlo,monospace; font-size:.85rem; color:var(--text-primary);}
+.w-track{position:relative; height:12px; background:var(--border); border-radius:6px;}
+.w-track::after{content:""; position:absolute; left:50%; top:-3px; bottom:-3px; width:2px; background:var(--text-muted);}
+.w-fill{position:absolute; top:0; bottom:0; border-radius:6px; transition:all .35s;}
+.w-val{font-size:.82rem; text-align:right;}
+.controls{display:flex; flex-wrap:wrap; gap:.6rem; margin-top:1rem; justify-content:center;}
+.btn-primary{background:linear-gradient(135deg,var(--accent-indigo),var(--accent-bright)); color:var(--btn-text); padding:.6rem 1.3rem; border-radius:10px; border:none; font-family:inherit; font-size:.98rem; font-weight:600; cursor:pointer; transition:transform .15s,box-shadow .15s;}
+.btn-primary:hover{transform:scale(1.04); box-shadow:0 0 20px color-mix(in srgb,var(--accent-indigo) 40%,transparent);}
+.btn-secondary{background:transparent; color:var(--text-secondary); padding:.6rem 1.3rem; border-radius:10px; border:1px solid var(--border-hover); font-family:inherit; font-size:.98rem; font-weight:600; cursor:pointer;}
+.step-info{margin-top:1rem; padding:.8rem 1rem; border-radius:10px; background:var(--bg-deep); border-inline-start:4px solid var(--accent-violet); min-height:3.2rem;}
+.counter{font-weight:700; color:var(--accent-violet);}
+
+/* small cards */
+.lims{display:grid; grid-template-columns:repeat(3,1fr); gap:1rem;}
+.lim{background:var(--bg-card); border:1px solid var(--border); border-radius:14px; padding:1.1rem 1.2rem; box-shadow:var(--shadow-card);}
+.lim h3{font-size:1.02rem; color:var(--accent-pink); margin-bottom:.3rem;}
+.lim p{font-size:.95rem;}
+.takeaways{list-style:none; counter-reset:tk;}
+.takeaways li{counter-increment:tk; position:relative; padding:.65rem 0; padding-inline-start:2.6rem; border-bottom:1px solid var(--border);}
+.takeaways li:last-child{border-bottom:none;}
+.takeaways li::before{content:counter(tk); position:absolute; inset-inline-start:0; top:.65rem; width:1.8rem; height:1.8rem; border-radius:50%; background:linear-gradient(135deg,var(--accent-indigo),var(--accent-pink)); color:var(--btn-text); font-weight:700; display:flex; align-items:center; justify-content:center; font-size:.9rem;}
+footer{padding:2rem 0 3rem; font-size:.88rem; color:var(--text-muted);}
+footer .card{font-size:.9rem;}
+
+@media (max-width:820px){
+  .grid3,.lims{grid-template-columns:1fr;}
+  .stages{grid-template-columns:repeat(5,minmax(0,1fr)); gap:.35rem;}
+  .stage{padding:.5rem .2rem;} .stage .t{font-size:.78rem;}
+  .demo-grid,.train-grid{grid-template-columns:1fr;}
+  .hero h1{font-size:1.9rem;}
+  .lang-toggle{top:.7rem; inset-inline-end:.7rem;}
+  .lang-btn{padding:.45rem .7rem; font-size:.82rem;}
+  section{padding:2.2rem 0 .6rem;}
+  .card{padding:1.1rem;}
+}
+</style>
+</head>
+<body>
+
+<div class="lang-toggle">
+  <button class="lang-btn" id="btn-he" onclick="setLang('he')">עברית</button>
+  <button class="lang-btn" id="btn-en" onclick="setLang('en')">English</button>
+  <button class="theme-btn" id="btn-theme" onclick="toggleTheme()" title="Light / Dark">🌙</button>
+</div>
+
+<header class="hero wrap">
+  <span class="kicker" data-i18n="kicker"></span>
+  <h1 data-i18n="hero_title"></h1>
+  <p data-i18n="hero_sub"></p>
+</header>
+
+<main class="wrap">
+
+<section id="idea">
+  <h2 data-i18n="s1_title"></h2>
+  <p class="lead" data-i18n="s1_lead"></p>
+  <div class="grid3">
+    <div class="analogy"><div class="ico">🏅</div><h3 data-i18n="an1_t"></h3><p data-i18n="an1_d"></p></div>
+    <div class="analogy"><div class="ico">⚖️</div><h3 data-i18n="an2_t"></h3><p data-i18n="an2_d"></p></div>
+    <div class="analogy"><div class="ico">📚</div><h3 data-i18n="an3_t"></h3><p data-i18n="an3_d"></p></div>
+  </div>
+</section>
+
+<section id="steps">
+  <h2 data-i18n="s2_title"></h2>
+  <p class="lead" data-i18n="s2_lead"></p>
+  <div class="sample" id="sampleMsg"></div>
+  <div class="stages" id="stages"></div>
+  <div class="card" id="stageDetail"></div>
+</section>
+
+<section id="demo">
+  <h2 data-i18n="s3_title"></h2>
+  <p class="lead" data-i18n="s3_lead"></p>
+  <div class="card">
+    <div class="examples" id="examples"></div>
+    <label class="lbl" for="msgInput" data-i18n="input_label"></label>
+    <textarea id="msgInput" rows="2" spellcheck="false"></textarea>
+    <div class="hint" data-i18n="input_hint"></div>
+
+    <div style="margin-top:1rem">
+      <label class="lbl" data-i18n="chips_title"></label>
+      <div class="chips" id="demoChips"></div>
+      <div class="hint" data-i18n="chips_hint"></div>
+    </div>
+
+    <div class="demo-grid">
+      <div class="panel">
+        <h3 data-i18n="ledger_title"></h3>
+        <table class="ledger">
+          <tr><td data-i18n="ledger_start"></td><td class="num" id="lgStart"></td></tr>
+          <tr><td data-i18n="ledger_spam"></td><td class="num" id="lgSpam"></td></tr>
+          <tr><td data-i18n="ledger_ham"></td><td class="num" id="lgHam"></td></tr>
+          <tr class="total"><td data-i18n="ledger_total"></td><td class="num" id="lgTotal"></td></tr>
+        </table>
+        <div class="tug"><div class="bar" id="tugBar"></div><div class="mid"></div></div>
+        <div class="tug-lbl"><span data-i18n="tug_ham"></span><span data-i18n="tug_spam"></span></div>
+      </div>
+      <div class="panel">
+        <h3 data-i18n="sig_title"></h3>
+        <svg id="sigSvg" viewBox="0 0 360 200" width="100%" role="img" aria-label="sigmoid" style="direction:ltr"></svg>
+        <div class="prob"><div class="big num" id="probBig"></div><div class="cap" data-i18n="prob_label"></div></div>
+        <div class="thr-row">
+          <span class="hint" data-i18n="thr_label"></span>
+          <input type="range" id="thr" min="5" max="95" step="5" value="50">
+          <span class="num" id="thrVal">50%</span>
+        </div>
+        <div class="verdict" id="verdict"></div>
+        <div class="truth" id="truth"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="train">
+  <h2 data-i18n="s4_title"></h2>
+  <p class="lead" data-i18n="s4_lead"></p>
+  <div class="card">
+    <div class="train-grid">
+      <div>
+        <label class="lbl" data-i18n="train_msgs"></label>
+        <div id="trainMsgs"></div>
+      </div>
+      <div>
+        <label class="lbl" data-i18n="train_weights"></label>
+        <div id="trainW"></div>
+        <div class="tug-lbl" style="margin-top:.2rem"><span data-i18n="tug_ham"></span><span data-i18n="tug_spam"></span></div>
+      </div>
+    </div>
+    <div class="step-info" id="trainInfo"></div>
+    <div class="controls">
+      <button class="btn-primary" onclick="trainStep()" data-i18n="btn_step"></button>
+      <button class="btn-primary" onclick="trainAuto()" data-i18n="btn_auto"></button>
+      <button class="btn-secondary" onclick="trainReset()" data-i18n="btn_reset"></button>
+    </div>
+  </div>
+</section>
+
+<section id="balanced">
+  <h2 data-i18n="s5_title"></h2>
+  <div class="card"><p data-i18n="s5_body"></p></div>
+</section>
+
+<section id="limits">
+  <h2 data-i18n="s6_title"></h2>
+  <div class="lims">
+    <div class="lim"><h3 data-i18n="lim1_t"></h3><p data-i18n="lim1_d"></p></div>
+    <div class="lim"><h3 data-i18n="lim2_t"></h3><p data-i18n="lim2_d"></p></div>
+    <div class="lim"><h3 data-i18n="lim3_t"></h3><p data-i18n="lim3_d"></p></div>
+  </div>
+</section>
+
+<section id="takeaways">
+  <h2 data-i18n="tk_title"></h2>
+  <div class="card">
+    <ul class="takeaways">
+      <li data-i18n="tk1"></li><li data-i18n="tk2"></li><li data-i18n="tk3"></li><li data-i18n="tk4"></li><li data-i18n="tk5"></li>
+    </ul>
+  </div>
+</section>
+
+</main>
+
+<footer class="wrap">
+  <div class="card" data-i18n="footer"></div>
+</footer>
+
+<script>
+/* Weights of a logistic regression (class_weight="balanced") trained on the train split only
+   (GroupShuffleSplit by text, test_size=0.2, random_state=42), 1,000 most frequent words,
+   binary word presence, token pattern (?a)\b\w\w+\b on lowercased text. */
+const MODEL = {"b":-3.382,"w":{"00":0.893,"000":0.172,"04":0.091,"0800":1.335,"08000839402":0.262,"08000930705":0.028,"10":0.165,"100":1.393,"1000":0.772,"10p":1.458,"11":0.113,"12":0.709,"12hrs":0.126,"150":0.077,"150p":1.809,"150ppm":0.235,"16":0.546,"18":1.516,"1st":0.769,"20":0.679,"200":0.38,"2000":0.119,"2003":0.671,"2004":0.225,"250":0.716,"2day":1.126,"2lands":0.154,"2nd":0.155,"2nite":0.514,"30":0.373,"50":1.412,"500":0.785,"5000":0.493,"50p":0.281,"750":0.369,"800":0.832,"8007":0.355,"86688":0.375,"87066":0.062,"abiola":-0.293,"able":-0.281,"about":-0.248,"abt":-0.181,"account":0.635,"across":-0.081,"actually":-0.493,"address":0.516,"aft":-0.103,"after":0.072,"afternoon":-0.236,"again":0.079,"age":-0.052,"age16":0.298,"ago":-0.182,"ah":-0.401,"aight":-0.189,"all":0.56,"almost":-0.268,"alone":0.62,"already":-0.435,"alright":-0.498,"also":-0.096,"always":-0.669,"am":-0.784,"amp":-0.958,"an":0.441,"and":0.294,"angry":-0.154,"another":-0.231,"ans":0.943,"answer":0.322,"any":-0.144,"anyone":0.774,"anything":-0.525,"anytime":-0.148,"anyway":-0.129,"apply":0.548,"ard":-0.134,"are":0.08,"area":0.25,"around":0.192,"as":0.128,"asap":0.802,"ask":-0.684,"askd":-0.054,"asked":0.33,"asking":-0.125,"ass":-0.176,"at":-0.575,"attempt":0.315,"auction":1.031,"available":-0.407,"await":0.06,"award":0.325,"awarded":0.818,"away":0.063,"awesome":-0.161,"b4":0.51,"babe":0.442,"baby":0.069,"back":0.164,"bad":-0.272,"balance":0.083,"bank":0.66,"bath":-0.082,"bathe":-0.045,"bcoz":-0.165,"be":0.196,"beautiful":-0.171,"because":-0.202,"bed":-0.183,"bedroom":0.508,"been":0.044,"before":0.055,"being":0.09,"believe":-0.095,"best":-0.245,"better":-0.242,"between":0.763,"big":-0.333,"bill":1.502,"birthday":-0.075,"bit":-0.275,"blood":-0.074,"blue":0.863,"bonus":0.091,"book":0.147,"booked":-0.132,"bored":-0.185,"both":-0.299,"bout":0.7,"box":0.581,"boy":-0.127,"boytoy":-0.126,"break":-0.184,"bring":-0.318,"brother":-0.368,"bslvyl":-0.103,"bt":-0.161,"bus":-0.447,"busy":-0.083,"but":-0.152,"buy":0.226,"by":0.668,"call":2.352,"called":0.333,"caller":0.041,"calling":-0.26,"calls":1.35,"camcorder":0.022,"came":0.405,"camera":0.514,"can":-0.854,"cant":-0.396,"car":-0.369,"card":-0.212,"care":-0.002,"carlos":-0.108,"case":-0.051,"cash":0.652,"cause":-0.246,"cd":0.036,"chance":0.065,"change":-0.21,"charge":0.108,"chat":1.474,"check":-0.43,"checking":-0.049,"chennai":-0.272,"chikku":-0.248,"choose":0.781,"christmas":0.198,"claim":1.279,"class":-0.17,"close":-0.32,"club":0.521,"co":0.721,"code":0.354,"coffee":-0.077,"collect":0.532,"collection":0.326,"college":-0.224,"colour":0.072,"com":1.494,"come":-0.624,"comes":0.748,"comin":-0.093,"coming":-0.481,"comp":-0.019,"company":0.117,"completely":-0.039,"complimentary":0.035,"computer":-0.113,"confirm":-0.17,"congrats":0.048,"congratulations":0.085,"contact":-0.226,"content":1.434,"cool":-0.026,"correct":0.352,"cos":-0.345,"cost":1.769,"could":-0.075,"couple":0.174,"course":-0.128,"coz":-0.264,"crave":-0.036,"crazy":0.189,"credit":0.612,"credits":0.162,"cs":0.309,"cum":0.261,"cup":-0.166,"currently":0.346,"custcare":0.036,"customer":0.92,"cut":-0.029,"da":-0.77,"dad":-0.414,"darlin":-0.222,"dat":-0.289,"date":0.14,"dating":1.469,"day":0.152,"days":0.654,"de":-0.281,"deal":-0.166,"dear":-0.264,"decided":-0.275,"decimal":-0.136,"deep":-0.087,"delivery":0.854,"den":-0.139,"details":-0.44,"did":0.047,"didn":-0.568,"didnt":-0.273,"die":-0.1,"different":-0.12,"difficult":-0.074,"digital":0.505,"dinner":-0.443,"direct":0.405,"dis":-0.236,"discount":0.037,"do":-0.389,"doctor":-0.127,"does":-0.211,"doesn":-0.115,"doesnt":-0.063,"doin":-0.124,"doing":-0.421,"don":-0.862,"done":-0.299,"dont":0.092,"double":0.025,"down":0.431,"download":0.453,"draw":0.587,"dream":0.348,"dreams":-0.153,"drink":-0.171,"drive":-0.159,"driving":0.76,"drop":-0.251,"dude":-0.215,"dun":-0.223,"dunno":-0.117,"each":-0.027,"earlier":-0.055,"early":-0.08,"easy":-0.249,"eat":-0.178,"eg":0.594,"eh":-0.139,"either":-0.235,"else":-0.134,"em":-0.048,"email":0.08,"end":1.002,"ends":-0.05,"england":0.37,"enjoy":0.579,"enough":0.051,"enter":0.034,"entered":0.443,"entitled":0.061,"entry":0.077,"etc":0.468,"eve":0.137,"even":0.297,"evening":-0.067,"ever":0.786,"every":0.11,"everyone":1.477,"everything":-0.25,"exam":-0.121,"expires":0.142,"extra":-0.029,"eyes":-0.165,"face":-0.222,"family":-0.553,"fancy":0.866,"far":-0.324,"fast":-0.005,"feel":-0.351,"feeling":0.131,"few":-0.235,"final":0.332,"finally":-0.162,"find":0.461,"fine":-0.374,"finish":-0.574,"finished":-0.142,"first":-0.21,"fone":0.006,"food":-0.258,"for":1.298,"forget":0.448,"forgot":-0.314,"forwarded":-0.092,"found":0.4,"fr":-0.062,"free":1.305,"freemsg":0.871,"fri":0.501,"friday":-0.211,"friend":-0.117,"friends":-0.767,"friendship":-0.395,"frm":-0.142,"frnd":0.009,"frnds":-0.174,"from":1.077,"fuck":-0.284,"fucking":-0.096,"full":-0.185,"fun":0.705,"game":0.392,"games":0.601,"gas":-0.193,"gd":-0.376,"get":-0.391,"gets":-0.191,"getting":0.465,"getzed":0.128,"gift":0.328,"girl":-0.165,"girls":1.284,"give":0.579,"glad":0.171,"go":-0.048,"god":-0.168,"goes":-0.124,"goin":-0.222,"going":-0.581,"gone":-0.277,"gonna":-0.755,"good":-0.28,"goodmorning":-0.202,"got":-0.721,"goto":0.246,"gotta":-0.085,"gr8":-0.023,"great":-0.347,"grins":-0.188,"gt":-1.731,"guaranteed":0.274,"gud":-0.566,"guess":-0.023,"guy":-0.239,"guys":-0.046,"ha":-0.111,"had":-0.259,"haf":-0.156,"haha":-0.422,"hair":-0.256,"half":0.235,"hand":-0.327,"happen":-0.242,"happened":-0.096,"happiness":-0.208,"happy":-0.766,"hard":0.276,"has":-0.175,"hav":-0.407,"have":0.603,"haven":-0.098,"havent":-0.279,"having":-0.32,"he":-1.071,"head":-0.113,"hear":0.528,"heard":0.227,"heart":-0.271,"hee":-0.065,"hello":0.663,"help":1.437,"her":-0.519,"here":-0.231,"hey":-0.538,"hg":0.125,"hi":-0.148,"him":-0.946,"his":-0.463,"hit":0.148,"hiya":-0.054,"hmm":-0.145,"hmmm":-0.061,"hold":-0.061,"holiday":0.3,"home":-0.674,"hope":-0.896,"hoping":-0.146,"hospital":-0.052,"hot":1.198,"hour":-0.273,"hours":-0.02,"house":-0.454,"how":-0.845,"hows":-0.156,"http":1.054,"huh":-0.235,"hungry":-0.191,"hurt":-0.152,"id":-0.581,"identifier":0.132,"if":-0.577,"ill":-0.386,"im":-0.122,"immediately":0.255,"important":0.616,"in":-0.429,"india":0.241,"info":1.12,"inside":-0.079,"into":-0.086,"ipod":0.046,"is":0.492,"isn":-0.051,"it":-0.64,"its":-0.685,"jay":-0.176,"job":-0.314,"john":-0.117,"join":0.466,"jus":-0.114,"just":-0.344,"juz":-0.181,"kate":-0.208,"keep":-0.085,"kind":-0.17,"kinda":0.205,"kiss":-0.317,"knew":-0.046,"know":-0.75,"knows":0.089,"knw":-0.068,"land":0.054,"landline":0.45,"laptop":-0.041,"lar":-0.169,"last":-0.154,"late":-0.354,"later":-1.093,"latest":0.264,"ldew":0.043,"least":-0.044,"leave":0.097,"leaves":-0.093,"leaving":-0.267,"left":0.271,"leh":-0.144,"lei":-0.117,"lesson":-0.13,"let":0.296,"lets":-0.191,"liao":-0.164,"library":-0.115,"life":-0.366,"light":-0.168,"like":0.144,"line":0.082,"link":0.107,"listen":0.561,"little":0.471,"live":0.461,"ll":-1.165,"loads":-0.13,"log":0.263,"lol":-0.785,"long":-0.281,"longer":-0.101,"look":-0.215,"looking":-0.227,"lor":-0.564,"lose":-0.258,"lost":1.535,"lot":-0.384,"lots":-0.156,"lovable":-0.245,"love":-0.645,"lovely":-0.169,"lover":0.118,"loving":-0.16,"lt":-1.551,"ltd":1.454,"luck":0.303,"lucky":0.274,"lunch":-0.334,"luv":0.724,"made":-0.087,"mah":-0.043,"mail":-0.68,"make":0.015,"makes":-0.082,"making":-0.181,"man":-0.155,"many":0.141,"march":-0.091,"match":0.022,"mate":-0.102,"mates":0.054,"may":-0.043,"mayb":-0.084,"maybe":-0.166,"me":-1.209,"mean":-0.104,"means":-0.392,"meant":-0.093,"meet":-0.203,"meeting":-0.307,"member":0.053,"men":0.188,"merry":-0.209,"message":1.099,"messages":-0.079,"might":-0.555,"min":1.409,"mind":-0.082,"mine":-0.321,"mins":1.088,"minute":0.11,"minutes":-0.169,"miss":-0.286,"missed":0.14,"missing":0.179,"mm":-0.137,"mob":0.672,"mobile":1.232,"mobiles":0.167,"mobileupd8":0.288,"mom":-0.092,"mon":-0.092,"monday":-0.21,"money":0.366,"month":-0.453,"months":-0.045,"more":0.085,"morning":-0.562,"most":-0.094,"motorola":0.072,"move":-0.207,"movie":0.977,"mr":-0.089,"mrng":-0.118,"msg":1.432,"msgs":0.738,"mu":-0.235,"much":-0.282,"mum":-0.16,"music":0.126,"must":-0.265,"my":-1.022,"myself":-0.044,"na":-0.148,"nah":-0.133,"name":0.586,"national":0.441,"need":-0.259,"needs":-0.166,"net":0.417,"network":0.186,"neva":-0.099,"never":0.185,"new":1.673,"news":0.258,"next":1.332,"ni8":-0.102,"nice":-0.402,"night":0.2,"nite":-0.302,"no":0.128,"noe":-0.07,"nokia":0.32,"nope":-0.098,"normal":-0.142,"not":-0.302,"nothing":-0.264,"now":0.9,"nt":-0.135,"number":0.365,"numbers":0.756,"nyt":-0.094,"of":0.552,"off":-0.646,"offer":0.209,"offers":0.094,"office":-0.093,"oh":-0.473,"ok":-0.9,"okay":-0.136,"okie":-0.098,"old":0.234,"on":-0.056,"once":-0.719,"one":-0.429,"ones":-0.051,"online":-0.182,"only":0.018,"open":-0.101,"operator":0.093,"opt":0.459,"or":0.998,"orange":0.554,"orchard":-0.052,"order":1.306,"oredi":-0.094,"oso":-0.128,"other":0.251,"otherwise":-0.092,"our":0.605,"out":0.524,"outside":-0.081,"over":0.657,"pa":-0.228,"pain":-0.113,"parents":-0.106,"park":-0.177,"part":-0.05,"party":-0.208,"pay":-0.224,"people":-0.521,"per":0.609,"person":-0.391,"pete":-0.209,"phone":0.767,"pic":0.014,"pick":0.33,"picking":-0.095,"pics":0.575,"place":-0.638,"plan":-0.313,"plans":-0.38,"play":0.811,"please":0.592,"pls":-0.435,"plus":-0.088,"plz":-0.455,"pm":-0.002,"po":0.693,"pobox":1.087,"point":-0.042,"points":0.025,"poly":0.337,"possible":-0.043,"post":0.018,"pounds":0.043,"pray":-0.352,"press":-0.142,"pretty":-0.235,"price":0.05,"princess":-0.382,"private":0.696,"prize":0.841,"prob":-0.107,"probably":-0.23,"problem":-0.29,"project":-0.079,"pub":-0.046,"put":0.374,"question":0.345,"questions":0.197,"quite":-0.15,"quiz":0.652,"rain":-0.044,"rate":1.311,"rates":0.169,"re":0.187,"reach":-0.279,"read":-0.054,"reading":-0.164,"ready":-0.183,"real":0.898,"really":-0.326,"reason":-0.225,"receive":0.603,"redeemed":0.081,"remember":-0.337,"remove":-0.301,"rental":0.039,"reply":1.831,"rest":-0.262,"right":-0.577,"ring":0.304,"ringtone":1.65,"rite":-0.07,"room":-0.242,"row":0.087,"rply":0.057,"rs":-0.061,"run":-0.38,"sad":-0.083,"sae":0.073,"safe":-0.17,"said":-0.583,"sale":1.642,"same":-0.423,"sat":-0.261,"saturday":0.494,"savamob":0.072,"saw":-0.243,"say":-0.197,"saying":-0.126,"says":-0.135,"sch":-0.065,"school":-0.169,"sea":-0.091,"search":-0.146,"second":-0.362,"secret":0.239,"see":-0.16,"seeing":-0.274,"seems":-0.061,"seen":-0.104,"selected":0.586,"self":-0.065,"sell":0.465,"send":1.238,"sending":0.318,"sent":-0.336,"service":1.731,"services":1.032,"set":-0.179,"sex":1.143,"sexy":0.781,"shall":-0.347,"she":-0.755,"shit":0.344,"shop":0.284,"shopping":0.257,"short":-0.12,"should":-0.304,"show":-0.127,"shower":-0.066,"shows":0.087,"sick":-0.148,"side":-0.167,"silent":-0.285,"simple":0.316,"since":0.422,"sir":-0.719,"sis":-0.171,"sister":-0.2,"sleep":-0.532,"sleeping":-0.319,"small":-0.137,"smile":-0.369,"smiling":-0.278,"smoke":-0.1,"sms":1.521,"smth":-0.135,"snow":-0.268,"so":-0.093,"sofa":-0.074,"some":0.079,"somebody":-0.037,"someone":0.052,"something":-0.642,"somewhere":-0.034,"soon":-0.484,"sorry":-0.489,"sort":-0.008,"sound":-0.068,"sounds":-0.269,"speak":-0.104,"special":0.73,"spend":-0.167,"start":0.513,"started":0.166,"statement":0.695,"stay":0.591,"staying":-0.159,"std":0.987,"still":-0.86,"stop":1.65,"store":0.299,"story":-0.055,"street":-0.157,"study":-0.193,"stuff":0.354,"stupid":-0.086,"sub":-0.008,"suite342":0.154,"sun":-0.086,"sunday":-0.232,"support":0.098,"supposed":-0.125,"sure":-0.457,"sweet":-0.192,"take":-0.681,"takes":0.647,"taking":-0.233,"talk":0.635,"talking":-0.15,"tc":0.063,"tel":-0.594,"tell":-0.242,"telling":-0.177,"ten":-0.2,"test":-0.237,"text":2.543,"texts":0.781,"th":-0.041,"than":0.762,"thank":-0.419,"thanks":-0.548,"thanx":-0.18,"that":-0.641,"thats":-0.498,"the":-0.068,"their":0.02,"them":-0.717,"then":-0.818,"there":-0.268,"these":0.423,"they":0.652,"thing":-0.213,"things":-0.254,"think":-0.788,"thinking":-0.278,"thinks":0.285,"this":0.44,"thk":-0.211,"tho":-0.203,"those":-0.401,"though":0.521,"thought":-0.24,"tickets":0.035,"til":-0.17,"till":-0.176,"time":0.4,"times":-0.392,"tired":-0.141,"tmr":-0.289,"to":0.433,"today":-0.762,"todays":0.4,"together":-0.129,"told":-0.304,"tomo":-0.17,"tomorrow":-0.343,"tone":0.813,"tones":0.924,"tonight":-0.166,"too":-0.272,"took":-0.096,"top":0.737,"tot":-0.112,"touch":-0.163,"town":-0.357,"treat":-0.073,"tried":0.265,"trip":-0.239,"true":-0.144,"trust":-0.099,"try":-0.24,"trying":-0.201,"tv":0.533,"two":-0.259,"txt":2.581,"txting":0.078,"txts":0.38,"type":-0.47,"ugh":-0.141,"uk":1.898,"un":0.063,"uncle":-0.095,"understand":-0.162,"unless":-0.051,"unsubscribe":0.765,"until":0.592,"up":-0.75,"update":0.046,"ur":0.443,"urgent":0.571,"us":-0.917,"use":-0.079,"used":0.613,"usf":-0.084,"usual":-0.06,"valid":0.388,"ve":-0.335,"very":-0.566,"video":0.572,"visit":-0.128,"vl":-0.046,"voucher":0.762,"vouchers":0.116,"w1j6hl":0.114,"wait":-0.162,"waiting":0.141,"wake":-0.279,"walk":0.123,"wan":-0.362,"wana":-0.073,"wanna":0.773,"want":0.237,"wanted":0.127,"wants":0.463,"warm":0.535,"was":-0.692,"wat":-0.56,"watch":-0.194,"watching":-0.212,"water":-0.169,"way":-0.997,"we":-0.327,"weed":-0.305,"week":-0.138,"weekend":-0.025,"weekly":0.185,"weeks":0.318,"welcome":0.528,"well":-0.42,"wen":-0.479,"went":-0.413,"were":0.059,"what":-1.194,"whatever":-0.097,"whats":0.135,"when":-0.254,"where":-0.569,"which":-0.587,"while":0.25,"who":0.546,"whole":-0.145,"why":0.007,"wid":-0.001,"wif":-0.187,"wife":0.207,"wil":-0.17,"will":-0.488,"win":1.453,"winner":0.606,"wish":-0.295,"wit":-0.195,"with":0.773,"within":0.605,"without":-0.307,"wk":0.232,"wkly":0.048,"won":1.742,"wonder":-0.106,"wonderful":-0.225,"wont":-0.324,"word":0.303,"words":-0.287,"work":-0.438,"working":-0.379,"world":-0.529,"worried":-0.114,"worries":-0.144,"worry":-0.089,"worth":0.395,"wot":0.364,"would":0.193,"wow":0.016,"write":-0.118,"wrong":-0.051,"www":1.029,"xmas":0.281,"xx":0.741,"xxx":1.183,"ya":0.219,"yar":-0.129,"yeah":-0.497,"year":-0.721,"years":-0.066,"yep":-0.172,"yes":-0.675,"yesterday":-0.248,"yet":-0.118,"yo":-0.244,"you":0.066,"your":1.085,"yours":0.187,"yourself":-0.068,"yr":0.564,"yup":-0.366}};
+
+const SAMPLE = "Please CALL 08712402902 immediately as there is an urgent message waiting for you.";
+
+/* Real messages from the test split. y: 1 = spam, 0 = real. */
+const EXAMPLES = [
+  {key:'ex_spam1', y:1, text:"Reply to win £100 weekly! Where will the 2006 FIFA World Cup be held? Send STOP to 87239 to end service"},
+  {key:'ex_spam2', y:1, text:SAMPLE},
+  {key:'ex_ham1',  y:0, text:"Babes I think I got ur brolly I left it in English wil bring it in 2mrw 4 u luv Franxx"},
+  {key:'ex_ham2',  y:0, text:"The hair cream has not been shipped."},
+  {key:'ex_edge',  y:0, text:"Sir, i am waiting for your call."},
+  {key:'ex_miss',  y:1, text:"Latest News! Police station toilet stolen, cops have nothing to go on!"},
+  {key:'ex_fa',    y:0, text:"Thankyou so much for the call. I appreciate your care."}
+];
+
+const T = {
+he: {
+  kicker:'קורס העשרה · הדוגמה של הודעות ה-SMS',
+  hero_title:'איך <span class="grad">logistic regression</span> מחליט שהודעה היא ספאם',
+  hero_sub:'בלי נוסחאות מפחידות: כל מילה מקבלת ניקוד, מחברים את הניקודים, והסכום הופך לסיכוי. באמצע הדף תבדקו בעצמכם הודעות אמיתיות מהנתונים שלנו.',
+  s1_title:'הרעיון במשפט אחד',
+  s1_lead:'logistic regression הוא <strong>שופט עם טבלת ניקוד</strong>. לכל מילה יש מספר: מילים של ספאם מוסיפות נקודות, מילים של הודעה רגילה מורידות. מחברים הכול, הופכים את הסכום לסיכוי בין 0% ל-100%, ומחליטים.',
+  an1_t:'טבלת ניקוד',
+  an1_d:'כמו בתחרות: המילה <span class="en">«win»</span> שווה הרבה נקודות לכיוון ספאם, והמילה <span class="en">«ok»</span> מורידה נקודות. השופט לא קורא את ההודעה כמו בן אדם, הוא רק סוכם.',
+  an2_t:'מאזניים',
+  an2_d:'בכף אחת כל מה שמחשיד, בכף השנייה כל מה שמרגיע. לאן שהמאזניים נוטים, לשם הולכת ההחלטה.',
+  an3_t:'ניסיון מהעבר',
+  an3_d:'את טבלת הניקוד אף אחד לא כתב ביד. המודל ראה אלפי הודעות מה-train, שכבר ידוע עליהן אם הן ספאם, ומהן למד כמה כל מילה שווה.',
+  s2_title:'חמישה צעדים מהודעה להחלטה',
+  s2_lead:'לחצו על כל צעד. הדוגמה לאורך הדרך היא הודעת ספאם אמיתית מה-test:',
+  stages:[
+    {t:'מפרקים למילים', h:'<h3>1. מפרקים למילים</h3><p>המחשב לא מבין משפטים. הוא הופך את ההודעה לאותיות קטנות, חותך אותה למילים, ובודק <strong>אילו מילים מופיעות</strong>. הסדר לא חשוב, וגם לא כמה פעמים מילה חוזרת. מההודעה שלנו יוצאות המילים האלה:</p>{tokens}'},
+    {t:'לכל מילה משקל', h:'<h3>2. לכל מילה יש משקל</h3><p>בזמן האימון המודל נתן לכל מילה מספר, שנקרא <strong>משקל</strong>. משקל חיובי דוחף לספאם, משקל שלילי דוחף להודעה רגילה, ומשקל קרוב ל-0 כמעט לא משנה. בהודעה שלנו: <span class="en">call</span> {w:call}, <span class="en">message</span> {w:message}, <span class="en">urgent</span> {w:urgent}, ואילו <span class="en">you</span> רק {w:you}. מילה שהמודל לא מכיר מקבלת 0.</p>{chips}'},
+    {t:'מחברים', h:'<h3>3. מחברים הכול</h3><p>מתחילים מ<strong>נקודת פתיחה</strong> של {b}: זה הניקוד של הודעה בלי אף מילה מוכרת, וגם אותו המודל למד מה-train. אחר כך מוסיפים את המשקל של כל מילה שמופיעה בהודעה.</p><p>בהודעה שלנו הסכום יוצא {z}. ניקוד גבוה מ-0 נוטה לספאם, נמוך מ-0 נוטה להודעה רגילה.</p>'},
+    {t:'sigmoid: ניקוד לסיכוי', h:'<h3>4. sigmoid הופך ניקוד לסיכוי</h3><p>הסכום יכול להיות כל מספר: מינוס 12, אפס, פלוס 7. פונקציה בשם <strong>sigmoid</strong> לוחצת אותו לטווח שבין 0% ל-100%. ניקוד 0 נותן בדיוק 50%, ניקוד <span class="num">+3</span> נותן בערך 95%, וניקוד <span class="num">−3</span> בערך 5%. ככל שמתרחקים מ-0, הסיכוי מתקרב לקצה אבל אף פעם לא נוגע בו.</p><p>בהודעה שלנו: ניקוד {z} הופך לסיכוי של {p} שזו הודעת ספאם.</p>'},
+    {t:'סף מחליט', h:'<h3>5. סף מחליט</h3><p>סיכוי זה עוד לא החלטה. קובעים <strong>סף</strong>, בדרך כלל 50%: מעליו ספאם, מתחתיו הודעה רגילה. בהודעה שלנו {p} מעל הסף, ולכן היא מסומנת כספאם.</p><p>הזזת הסף היא החלטה של בני אדם. סף נמוך תופס יותר ספאם, אבל מייצר יותר «התראת שווא». סף גבוה מוריד את ההתראות השווא, אבל מגדיל את ה«פספוס». בחלק הבא אפשר להזיז את הסף בעצמכם.</p>'}
+  ],
+  s3_title:'נסו בעצמכם',
+  s3_lead:'בחרו הודעה מה-test, או כתבו הודעה משלכם באנגלית. הניקוד בדף הוא של מודל אמיתי שאומן על ה-train שלנו, והחישוב רץ כאן בדפדפן.',
+  ex_spam1:'ספאם ברור', ex_spam2:'עוד ספאם', ex_ham1:'הודעה רגילה', ex_ham2:'עוד הודעה רגילה', ex_edge:'על הגבול', ex_miss:'פספוס', ex_fa:'התראת שווא', ex_custom:'כתבו משלכם',
+  input_label:'ההודעה',
+  input_hint:'אפשר לשנות כל מילה ולראות מיד איך הניקוד זז.',
+  chips_title:'המילים והמשקל של כל אחת',
+  chips_hint:'אדום דוחף לספאם · ירוק דוחף להודעה רגילה · מקווקו: מילה שהמודל לא מכיר, שווה 0',
+  ledger_title:'חשבון הניקוד',
+  ledger_start:'נקודת פתיחה', ledger_spam:'מילים שדוחפות לספאם', ledger_ham:'מילים שדוחפות להודעה רגילה', ledger_total:'ניקוד סופי',
+  tug_ham:'הודעה רגילה', tug_spam:'ספאם',
+  sig_title:'sigmoid: מניקוד לסיכוי',
+  sig_x:'ניקוד', sig_y:'סיכוי לספאם',
+  prob_label:'הסיכוי שזו הודעת ספאם',
+  thr_label:'סף',
+  verdict_spam:'המודל אומר: ספאם', verdict_ham:'המודל אומר: הודעה רגילה',
+  truth_spam_ok:'בנתונים: ספאם. המודל צדק.',
+  truth_ham_ok:'בנתונים: הודעה רגילה. המודל צדק.',
+  truth_miss:'בנתונים: ספאם. זה <strong>פספוס</strong>: ספאם שהמודל העביר.',
+  truth_fa:'בנתונים: הודעה רגילה. זו <strong>התראת שווא</strong>: הודעה אמיתית שהמודל קרא לה ספאם.',
+  truth_custom:'הודעה שכתבתם: אין תשובה בנתונים להשוות אליה.',
+  s4_title:'איך המודל לומד את המשקלים',
+  s4_lead:'שש הודעות קטנטנות ושבע מילים. בהתחלה כל המשקלים 0, ולכן כל הודעה מקבלת 50%. בכל סבב המודל עובר על כל ההודעות, בודק בכמה טעה בכל אחת, ומזיז כל משקל <strong>קצת</strong> לכיוון שמקטין את הטעות. זה כל הסוד של האימון.',
+  train_msgs:'הודעות ה-train והסיכוי לספאם',
+  train_weights:'המשקלים',
+  btn_step:'סבב אחד', btn_auto:'הרצה אוטומטית', btn_reset:'מההתחלה',
+  train_hint:'כל המשקלים 0 וכל ההודעות על 50%. לחצו «סבב אחד» כדי להתחיל.',
+  train_step:'סבב <span class="counter">{k}</span> מתוך {n}. המודל צודק ב-{c} מתוך 6 הודעות. הפס של כל הודעה זז לכיוון התשובה הנכונה, והמשקלים גדלים בהתאם.',
+  train_done:'האימון נגמר. <span class="en">«now»</span> הופיעה בכל שלוש הודעות הספאם וקיבלה את המשקל הגבוה ביותר, ו-<span class="en">«win»</span> ו-<span class="en">«free»</span> אחריה. <span class="en">«ok»</span>, <span class="en">«home»</span> ו-<span class="en">«later»</span> הופיעו רק בהודעות רגילות וירדו למינוס. <span class="en">«call»</span> הופיעה פעמיים בכל צד, ולכן נשארה קרוב ל-0: היא לא עוזרת להבדיל.',
+  s5_title:'למה <span class="en">class_weight="balanced"</span>',
+  s5_body:'בנתונים שלנו רק 747 מתוך 5,574 הודעות הן ספאם, בערך אחת מכל שבע. מודל שמנסה לטעות כמה שפחות יכול ללמוד «בספק, תגיד הודעה רגילה», ולפספס הרבה ספאם. ההגדרה <code>class_weight="balanced"</code> אומרת למודל שטעות על הודעת ספאם כואבת יותר: ב-train שלנו יש 3,883 הודעות רגילות מול 575 ספאם, ולכן כל הודעת ספאם שוקלת כמעט פי 7. כך שתי הקבוצות שוות בזמן האימון.',
+  s6_title:'מה המודל הזה לא יודע',
+  lim1_t:'סדר מילים',
+  lim1_d:'המילה <span class="en">«free»</span> שווה אותו ניקוד ב-<span class="en">«it\'s free»</span> וב-<span class="en">«not free»</span>. המודל רואה שקית של מילים, לא משפט.',
+  lim2_t:'מילים חדשות',
+  lim2_d:'מילה שלא הופיעה ב-train שווה 0. ספאמר שכותב <span class="en">«fr33»</span> במקום <span class="en">«free»</span> עובר מתחת לרדאר.',
+  lim3_t:'הוא לומד גם זבל',
+  lim3_d:'המילים <span class="en">«gt»</span> ו-<span class="en">«lt»</span> דוחפות חזק להודעה רגילה ({w:gt} ו-{w:lt}). אלה שאריות קוד, <code>&amp;lt;#&amp;gt;</code>, שהופיעו בהודעות רגילות בנתונים. למודל לא אכפת מה מילה אומרת, רק עם מה היא מופיעה.',
+  tk_title:'נקודות מפתח',
+  tk1:'logistic regression הוא טבלת ניקוד: לכל מילה יש משקל, ומחברים את המשקלים של המילים שבהודעה.',
+  tk2:'sigmoid הופך את הניקוד לסיכוי בין 0% ל-100%. ניקוד 0 שווה 50%.',
+  tk3:'הסף הוא החלטה של בני אדם: הורדה שלו מחליפה «פספוס» ב«התראת שווא», והעלאה שלו עושה את ההפך.',
+  tk4:'את המשקלים המודל לומד לבד מה-train, בצעדים קטנים שכל אחד מקטין את הטעות.',
+  tk5:'היתרון: אפשר לראות בדיוק למה המודל החליט מה שהחליט. החיסרון: הוא לא מבין סדר מילים ומשמעות.',
+  footer:'<strong>על הניקוד בדף:</strong> logistic regression עם <code>class_weight="balanced"</code>, שאומן על ה-train בלבד: 4,458 הודעות, חלוקה לפי טקסט ההודעה עם <code>random_state=42</code>. המודל מכיר את 1,000 המילים הנפוצות, ובודק לכל מילה רק אם היא מופיעה או לא. במחברת של הקורס הטקסט הופך למספרים עם TF-IDF, ולכן המשקלים והאחוזים שם יהיו קצת שונים. הרעיון זהה.'
+},
+en: {
+  kicker:'Enrichment course · the SMS example',
+  hero_title:'How <span class="grad">logistic regression</span> decides a message is spam',
+  hero_sub:'No scary formulas: every word gets points, the points add up, and the total becomes a probability. Halfway down the page you can test real messages from our data yourself.',
+  s1_title:'The idea in one sentence',
+  s1_lead:'Logistic regression is a <strong>judge with a scorecard</strong>. Every word has a number: spam words add points, normal-message words take points away. Add it all up, turn the total into a probability between 0% and 100%, and decide.',
+  an1_t:'A scorecard',
+  an1_d:'Like a competition: «win» is worth a lot of points towards spam, «ok» takes points away. The judge does not read the message like a person, it only adds up.',
+  an2_t:'A balance scale',
+  an2_d:'One pan holds everything suspicious, the other everything reassuring. Whichever way the scale tips, that is the decision.',
+  an3_t:'Learning from the past',
+  an3_d:'Nobody wrote the scorecard by hand. The model saw thousands of train messages already labelled spam or not, and learned how much each word is worth.',
+  s2_title:'Five steps from message to decision',
+  s2_lead:'Click each step. The running example is a real spam message from the test set:',
+  stages:[
+    {t:'Split into words', h:'<h3>1. Split into words</h3><p>The computer does not understand sentences. It lowercases the message, cuts it into words, and checks <strong>which words appear</strong>. Order does not matter, nor how many times a word repeats. Our message gives these words:</p>{tokens}'},
+    {t:'A weight per word', h:'<h3>2. Every word has a weight</h3><p>During training the model gave every word a number, its <strong>weight</strong>. A positive weight pushes towards spam, a negative one towards a normal message, and a weight near 0 barely matters. In our message: call {w:call}, message {w:message}, urgent {w:urgent}, while you is only {w:you}. A word the model does not know counts as 0.</p>{chips}'},
+    {t:'Add up', h:'<h3>3. Add it all up</h3><p>Start from a <strong>starting point</strong> of {b}: the score of a message with no known word at all, also learned from train. Then add the weight of every word in the message.</p><p>For our message the total is {z}. Above 0 leans spam, below 0 leans normal.</p>'},
+    {t:'Sigmoid: score to probability', h:'<h3>4. Sigmoid turns a score into a probability</h3><p>The total can be any number: minus 12, zero, plus 7. A function called <strong>sigmoid</strong> squeezes it into the range 0% to 100%. A score of 0 gives exactly 50%, +3 gives about 95%, and −3 about 5%. The further from 0, the closer to the edge, without ever touching it.</p><p>For our message: a score of {z} becomes a {p} probability of spam.</p>'},
+    {t:'A threshold decides', h:'<h3>5. A threshold decides</h3><p>A probability is not yet a decision. We set a <strong>threshold</strong>, usually 50%: above it spam, below it a normal message. Our message is at {p}, above the threshold, so it is flagged as spam.</p><p>Moving the threshold is a human decision. A low threshold catches more spam but raises more false alarms. A high one cuts false alarms but lets more spam through. In the next part you can move it yourself.</p>'}
+  ],
+  s3_title:'Try it yourself',
+  s3_lead:'Pick a message from the test set, or write your own in English. The scores come from a real model trained on our train set, and the calculation runs here in your browser.',
+  ex_spam1:'Clear spam', ex_spam2:'More spam', ex_ham1:'Normal message', ex_ham2:'Another normal one', ex_edge:'Borderline', ex_miss:'Missed spam', ex_fa:'False alarm', ex_custom:'Write your own',
+  input_label:'The message',
+  input_hint:'Change any word and watch the score move instantly.',
+  chips_title:'The words and the weight of each',
+  chips_hint:'Red pushes to spam · green pushes to normal · dashed: a word the model does not know, worth 0',
+  ledger_title:'The score sheet',
+  ledger_start:'Starting point', ledger_spam:'Words pushing to spam', ledger_ham:'Words pushing to normal', ledger_total:'Final score',
+  tug_ham:'Normal', tug_spam:'Spam',
+  sig_title:'Sigmoid: from score to probability',
+  sig_x:'score', sig_y:'spam probability',
+  prob_label:'Probability that this is spam',
+  thr_label:'Threshold',
+  verdict_spam:'Model says: spam', verdict_ham:'Model says: normal message',
+  truth_spam_ok:'In the data: spam. The model is right.',
+  truth_ham_ok:'In the data: a normal message. The model is right.',
+  truth_miss:'In the data: spam. This is a <strong>miss</strong>: spam the model let through.',
+  truth_fa:'In the data: a normal message. This is a <strong>false alarm</strong>: a real message the model called spam.',
+  truth_custom:'Your own message: there is no answer in the data to compare with.',
+  s4_title:'How the model learns the weights',
+  s4_lead:'Six tiny messages and seven words. At first every weight is 0, so every message gets 50%. In each round the model goes over all messages, checks how wrong it was on each, and nudges every weight a <strong>little</strong> in the direction that shrinks the error. That is the whole secret of training.',
+  train_msgs:'Train messages and their spam probability',
+  train_weights:'The weights',
+  btn_step:'One round', btn_auto:'Auto play', btn_reset:'Start over',
+  train_hint:'All weights are 0 and every message sits at 50%. Click «One round» to begin.',
+  train_step:'Round <span class="counter">{k}</span> of {n}. The model is right on {c} of 6 messages. Each message bar moves towards the right answer and the weights grow to match.',
+  train_done:'Training finished. «now» appeared in all three spam messages and got the highest weight, with «win» and «free» behind it. «ok», «home» and «later» appeared only in normal messages and went negative. «call» appeared twice on each side, so it stays near 0: it does not help tell them apart.',
+  s5_title:'Why <span class="en">class_weight="balanced"</span>',
+  s5_body:'In our data only 747 of 5,574 messages are spam, about one in seven. A model trying to make as few mistakes as possible can learn «when in doubt, say normal» and miss a lot of spam. <code>class_weight="balanced"</code> tells the model a mistake on a spam message hurts more: our train set has 3,883 normal messages and 575 spam, so each spam message weighs almost 7 times as much. Both groups count equally during training.',
+  s6_title:'What this model does not know',
+  lim1_t:'Word order',
+  lim1_d:'«free» scores the same in «it\'s free» and «not free». The model sees a bag of words, not a sentence.',
+  lim2_t:'New words',
+  lim2_d:'A word not seen in train is worth 0. A spammer writing «fr33» instead of «free» slips under the radar.',
+  lim3_t:'It learns junk too',
+  lim3_d:'The words «gt» and «lt» push hard towards normal ({w:gt} and {w:lt}). They are leftover code, <code>&amp;lt;#&amp;gt;</code>, that appeared in normal messages in the data. The model does not care what a word means, only what it appears with.',
+  tk_title:'Key takeaways',
+  tk1:'Logistic regression is a scorecard: every word has a weight, and the weights of the words in the message add up.',
+  tk2:'Sigmoid turns the score into a probability between 0% and 100%. A score of 0 equals 50%.',
+  tk3:'The threshold is a human decision: lowering it trades misses for false alarms, raising it does the opposite.',
+  tk4:'The model learns the weights by itself from train, in small steps that each shrink the error.',
+  tk5:'The upside: you can see exactly why the model decided what it did. The downside: it does not understand word order or meaning.',
+  footer:'<strong>About the scores on this page:</strong> logistic regression with <code>class_weight="balanced"</code>, trained on train only: 4,458 messages, split by message text with <code>random_state=42</code>. The model knows the 1,000 most frequent words and only checks whether each word appears or not. The course notebook turns text into numbers with TF-IDF, so its weights and percentages will differ a little. The idea is the same.'
+}
+};
+
+let lang = 'he';
+let activeStage = 0;
+let activeExample = 0;
+
+/* ---------- model ---------- */
+function tokenize(s){ return s.toLowerCase().match(/\b\w\w+\b/g) || []; }
+function uniqueTokens(s){ const seen = new Set(), out = []; for (const t of tokenize(s)) if (!seen.has(t)) { seen.add(t); out.push(t); } return out; }
+function sigmoid(z){ return 1/(1+Math.exp(-z)); }
+function score(s){
+  const toks = uniqueTokens(s); let pos = 0, neg = 0;
+  const items = toks.map(t => { const w = MODEL.w[t]; if (w === undefined) return {t, w:null}; if (w >= 0) pos += w; else neg += w; return {t, w}; });
+  const z = MODEL.b + pos + neg;
+  return {items, pos, neg, z, p:sigmoid(z)};
+}
+function fmt(x){ return (x >= 0 ? '+' : '−') + Math.abs(x).toFixed(2); }
+function pct(p){ const v = p*100; return (v < 1 || v > 99 ? v.toFixed(1) : v.toFixed(0)) + '%'; }
+function numSpan(t){ return '<span class="num">' + t + '</span>'; }
+
+function chipsHTML(items, showUnknown=true){
+  return '<div class="chips">' + items.filter(i => showUnknown || i.w !== null).map(i => {
+    if (i.w === null) return '<span class="chip unk">' + esc(i.t) + ' <small>0</small></span>';
+    const a = Math.min(Math.abs(i.w)/2.6, 1)*0.55 + 0.08;
+    return '<span class="chip ' + (i.w >= 0 ? 'pos' : 'neg') + '" style="--a:' + a.toFixed(2) + '">' + esc(i.t) + ' <small>' + fmt(i.w) + '</small></span>';
+  }).join('') + '</div>';
+}
+function esc(s){ return s.replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
+
+/* fills {w:word}, {b}, {z}, {p}, {tokens}, {chips} from the real model */
+function fill(html){
+  const r = score(SAMPLE);
+  return html
+    .replace(/\{w:([a-z0-9_]+)\}/g, (_, w) => numSpan(fmt(MODEL.w[w] ?? 0)))
+    .replace(/\{b\}/g, numSpan(fmt(MODEL.b)))
+    .replace(/\{z\}/g, numSpan(fmt(r.z)))
+    .replace(/\{p\}/g, numSpan(pct(r.p)))
+    .replace('{tokens}', '<div class="chips">' + uniqueTokens(SAMPLE).map(t => '<span class="chip">' + esc(t) + '</span>').join('') + '</div>')
+    .replace('{chips}', chipsHTML(r.items));
+}
+
+/* ---------- section 2: stages ---------- */
+function renderStages(){
+  const st = T[lang].stages;
+  document.getElementById('stages').innerHTML = st.map((s, i) =>
+    '<button class="stage' + (i === activeStage ? ' active' : '') + '" onclick="showStage(' + i + ')"><span class="n">' + (i+1) + '</span><span class="t">' + s.t + '</span></button>').join('');
+  document.getElementById('stageDetail').innerHTML = fill(st[activeStage].h);
+}
+function showStage(i){ activeStage = i; renderStages(); }
+
+/* ---------- section 3: demo ---------- */
+function renderExamples(){
+  const L = T[lang];
+  document.getElementById('examples').innerHTML = EXAMPLES.map((e, i) =>
+    '<button class="ex-btn' + (i === activeExample ? ' active' : '') + '" onclick="pickExample(' + i + ')">' + L[e.key] + '</button>').join('') +
+    '<button class="ex-btn' + (activeExample === -1 ? ' active' : '') + '" onclick="pickCustom()">' + L.ex_custom + '</button>';
+}
+function pickExample(i){ activeExample = i; document.getElementById('msgInput').value = EXAMPLES[i].text; renderExamples(); updateDemo(); }
+function pickCustom(){ activeExample = -1; const ta = document.getElementById('msgInput'); ta.value = ''; ta.focus(); renderExamples(); updateDemo(); }
+function onType(){
+  if (activeExample >= 0 && document.getElementById('msgInput').value !== EXAMPLES[activeExample].text) { activeExample = -1; renderExamples(); }
+  updateDemo();
+}
+
+function drawSigmoid(z, thr){
+  const W = 360, H = 200, L = 34, R = 12, Tp = 12, B = 30, xmin = -10, xmax = 10;
+  const X = v => L + (v - xmin)/(xmax - xmin)*(W - L - R);
+  const Y = p => Tp + (1 - p)*(H - Tp - B);
+  let d = ''; for (let v = xmin; v <= xmax + 1e-9; v += 0.25) d += (d ? 'L' : 'M') + X(v).toFixed(1) + ',' + Y(sigmoid(v)).toFixed(1);
+  const zc = Math.max(xmin, Math.min(xmax, z)), p = sigmoid(z), spam = p >= thr;
+  const thrZ = Math.log(thr/(1 - thr));
+  const lb = T[lang];
+  let s = '<defs><linearGradient id="sigGrad" x1="0" x2="1" y1="0" y2="0"><stop offset="0" class="stop-a"/><stop offset="1" class="stop-b"/></linearGradient></defs>';
+  [0, .5, 1].forEach(g => { s += '<line class="svg-grid" x1="' + L + '" x2="' + (W - R) + '" y1="' + Y(g) + '" y2="' + Y(g) + '"/>'; s += '<text class="svg-lbl" x="' + (L - 5) + '" y="' + (Y(g) + 4) + '" text-anchor="end">' + (g*100) + '%</text>'; });
+  s += '<line class="svg-axis" x1="' + L + '" x2="' + (W - R) + '" y1="' + (H - B) + '" y2="' + (H - B) + '"/>';
+  [-10, -5, 0, 5, 10].forEach(v => { s += '<text class="svg-lbl" x="' + X(v) + '" y="' + (H - B + 14) + '" text-anchor="middle">' + (v > 0 ? '+' + v : v < 0 ? '−' + (-v) : '0') + '</text>'; });
+  s += '<text class="svg-lbl" x="' + ((L + W - R)/2) + '" y="' + (H - 2) + '" text-anchor="middle">' + lb.sig_x + '</text>';
+  s += '<line class="svg-thr" x1="' + L + '" x2="' + (W - R) + '" y1="' + Y(thr) + '" y2="' + Y(thr) + '"/>';
+  s += '<text class="svg-lbl-strong" x="' + (W - R - 2) + '" y="' + (Y(thr) - 5) + '" text-anchor="end" style="fill:var(--accent-pink)">' + Math.round(thr*100) + '%</text>';
+  if (thrZ > xmin && thrZ < xmax) s += '<line class="svg-guide" x1="' + X(thrZ) + '" x2="' + X(thrZ) + '" y1="' + Y(thr) + '" y2="' + (H - B) + '"/>';
+  s += '<path class="svg-curve" d="' + d + '"/>';
+  s += '<line class="svg-guide" x1="' + X(zc) + '" x2="' + X(zc) + '" y1="' + Y(p) + '" y2="' + (H - B) + '"/>';
+  s += '<circle class="svg-dot" cx="' + X(zc) + '" cy="' + Y(p) + '" r="8" style="fill:var(' + (spam ? '--spam' : '--ham') + ')"/>';
+  document.getElementById('sigSvg').innerHTML = s;
+}
+
+function updateDemo(){
+  const L = T[lang];
+  const txt = document.getElementById('msgInput').value;
+  const r = score(txt);
+  const thr = +document.getElementById('thr').value / 100;
+  document.getElementById('thrVal').textContent = Math.round(thr*100) + '%';
+  document.getElementById('demoChips').innerHTML = r.items.length ? chipsHTML(r.items).replace(/^<div class="chips">|<\/div>$/g, '') : '<span class="hint">—</span>';
+  document.getElementById('lgStart').textContent = fmt(MODEL.b);
+  document.getElementById('lgSpam').textContent = fmt(r.pos);
+  document.getElementById('lgHam').textContent = fmt(r.neg);
+  document.getElementById('lgTotal').textContent = fmt(r.z);
+  const bar = document.getElementById('tugBar'), half = Math.min(Math.abs(r.z)/10, 1)*50;
+  bar.style.background = 'var(' + (r.z >= 0 ? '--spam' : '--ham') + ')';
+  bar.style.left = (r.z >= 0 ? 50 : 50 - half) + '%'; bar.style.width = half + '%';
+  const pb = document.getElementById('probBig'); pb.textContent = pct(r.p); pb.style.color = 'var(' + (r.p >= thr ? '--spam' : '--ham') + ')';
+  drawSigmoid(r.z, thr);
+  const isSpam = r.p >= thr, v = document.getElementById('verdict');
+  v.className = 'verdict ' + (isSpam ? 'spam' : 'ham'); v.textContent = isSpam ? L.verdict_spam : L.verdict_ham;
+  const tr = document.getElementById('truth');
+  if (activeExample < 0) { tr.className = 'truth'; tr.innerHTML = L.truth_custom; }
+  else {
+    const y = EXAMPLES[activeExample].y; let key, bad = false;
+    if (y === 1 && isSpam) key = 'truth_spam_ok'; else if (y === 0 && !isSpam) key = 'truth_ham_ok';
+    else if (y === 1) { key = 'truth_miss'; bad = true; } else { key = 'truth_fa'; bad = true; }
+    tr.className = 'truth' + (bad ? ' bad' : ''); tr.innerHTML = L[key];
+  }
+}
+
+/* ---------- section 4: toy training (batch gradient descent on log loss) ---------- */
+const TOY_V = ['win', 'free', 'call', 'now', 'ok', 'home', 'later'];
+const TOY = [
+  {text:'win a free prize now', y:1},
+  {text:'call now to win', y:1},
+  {text:'free entry call now', y:1},
+  {text:'ok see you later', y:0},
+  {text:'call me when home', y:0},
+  {text:'ok I will call you later', y:0}
+];
+const TOY_X = TOY.map(m => { const s = new Set(tokenize(m.text)); return TOY_V.map(v => s.has(v) ? 1 : 0); });
+const ROUNDS = 40, LR = 1.0;
+let tw, tb, tk, trainTimer = null;
+
+function toyP(i){ let z = tb; TOY_V.forEach((_, j) => z += tw[j]*TOY_X[i][j]); return sigmoid(z); }
+function trainReset(){ stopAuto(); tw = TOY_V.map(() => 0); tb = 0; tk = 0; renderTrain(); }
+function trainStep(){
+  if (tk >= ROUNDS) return;
+  const gw = TOY_V.map(() => 0); let gb = 0;
+  TOY.forEach((m, i) => { const e = toyP(i) - m.y; gb += e; TOY_V.forEach((_, j) => gw[j] += e*TOY_X[i][j]); });
+  tb -= LR*gb/TOY.length; tw = tw.map((w, j) => w - LR*gw[j]/TOY.length);
+  tk++; renderTrain();
+  if (tk >= ROUNDS) stopAuto();
+}
+function trainAuto(){ if (trainTimer || tk >= ROUNDS) return; trainTimer = setInterval(trainStep, 220); }
+function stopAuto(){ if (trainTimer) { clearInterval(trainTimer); trainTimer = null; } }
+
+function renderTrain(){
+  const L = T[lang]; let correct = 0;
+  document.getElementById('trainMsgs').innerHTML = TOY.map((m, i) => {
+    const p = toyP(i), right = tk > 0 && ((p >= .5) === (m.y === 1)); if (right) correct++;
+    const words = m.text.split(' ').map(w => TOY_V.includes(w) ? '<strong>' + w + '</strong>' : '<span style="opacity:.55">' + w + '</span>').join(' ');
+    return '<div class="msg-row"><div class="msg-txt">' + words + '<span class="tag ' + (m.y ? 's' : 'h') + '">' + (m.y ? L.tug_spam : L.tug_ham) + '</span></div>' +
+      '<div class="pbar"><i style="width:' + (p*100).toFixed(1) + '%;background:var(' + (tk === 0 ? '--neutral' : p >= .5 ? '--spam' : '--ham') + ')"></i></div>' +
+      '<div class="pval num ' + (tk === 0 ? '' : right ? 'ok' : 'no') + '">' + Math.round(p*100) + '%</div></div>';
+  }).join('');
+  const all = [['start', tb]].concat(TOY_V.map((v, j) => [v, tw[j]]));
+  const maxW = 4;
+  document.getElementById('trainW').innerHTML = all.map(([n, w]) => {
+    const half = Math.min(Math.abs(w)/maxW, 1)*50;
+    const label = n === 'start' ? (lang === 'he' ? 'פתיחה' : 'start') : n;
+    return '<div class="w-row"><span class="w-name"' + (n === 'start' ? ' style="font-family:Heebo,sans-serif;color:var(--text-muted)"' : '') + '>' + label + '</span>' +
+      '<div class="w-track"><div class="w-fill" style="left:' + (w >= 0 ? 50 : 50 - half) + '%;width:' + half + '%;background:var(' + (w >= 0 ? '--spam' : '--ham') + ')"></div></div>' +
+      '<span class="w-val num">' + fmt(w) + '</span></div>';
+  }).join('');
+  const info = document.getElementById('trainInfo');
+  if (tk === 0) info.innerHTML = L.train_hint;
+  else if (tk >= ROUNDS) info.innerHTML = L.train_done;
+  else info.innerHTML = L.train_step.replace('{k}', tk).replace('{n}', ROUNDS).replace('{c}', correct);
+}
+
+/* ---------- language + theme ---------- */
+function setLang(l){
+  lang = l;
+  const h = document.documentElement; h.lang = l; h.dir = l === 'he' ? 'rtl' : 'ltr';
+  document.getElementById('btn-he').classList.toggle('active', l === 'he');
+  document.getElementById('btn-en').classList.toggle('active', l === 'en');
+  document.querySelectorAll('[data-i18n]').forEach(el => { const k = el.getAttribute('data-i18n'); if (T[l][k] !== undefined) el.innerHTML = fill(T[l][k]); });
+  document.title = l === 'he' ? 'Logistic Regression: איך מזהים ספאם' : 'Logistic Regression: spotting spam';
+  try { localStorage.setItem('guideLang', l); } catch(e) {}
+  renderStages(); renderExamples(); updateDemo(); renderTrain();
+}
+function applyTheme(t){
+  document.documentElement.setAttribute('data-theme', t);
+  document.getElementById('btn-theme').textContent = t === 'light' ? '🌙' : '☀️';
+}
+function toggleTheme(){
+  const t = document.documentElement.getAttribute('data-theme') === 'light' ? 'dark' : 'light';
+  applyTheme(t); try { localStorage.setItem('guideTheme', t); } catch(e) {}
+}
+
+(function init(){
+  const q = new URLSearchParams(location.search);
+  let theme = q.get('theme'); let saved = null;
+  try { saved = localStorage.getItem('guideTheme'); } catch(e) {}
+  if (theme !== 'light' && theme !== 'dark') theme = saved === 'dark' ? 'dark' : 'light';
+  applyTheme(theme);
+  let l = q.get('lang'); let savedL = null;
+  try { savedL = localStorage.getItem('guideLang'); } catch(e) {}
+  if (l !== 'he' && l !== 'en') l = savedL === 'en' ? 'en' : 'he';
+  document.getElementById('sampleMsg').textContent = SAMPLE;
+  document.getElementById('msgInput').value = EXAMPLES[0].text;
+  document.getElementById('msgInput').addEventListener('input', onType);
+  document.getElementById('thr').addEventListener('input', updateDemo);
+  tw = TOY_V.map(() => 0); tb = 0; tk = 0;
+  setLang(l);
+})();
+</script>
+</body>
+</html>
