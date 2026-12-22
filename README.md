@@ -25,6 +25,7 @@ The repo is also published via GitHub Pages: <https://zacharadn.github.io/ai-men
 | [logistic-regression-spam.html](interactive-ml-concepts/logistic-regression-spam.html) | Logistic regression on SMS spam — word weights, sigmoid, threshold, toy training (real weights from the Ariel SMS demo) |
 | [how-models-learn.html](interactive-ml-concepts/how-models-learn.html) | How models learn, step by step — logistic line nudged per-point, tree built split-by-split, forest voting (real in-browser training) |
 | [decision-tree.html](interactive-ml-concepts/decision-tree.html) | Decision trees and overfitting — tree-depth slider |
+| [random-forest-rain.html](interactive-ml-concepts/random-forest-rain.html) | Random Forest on rain-tomorrow — real bootstraps, 100 live trees voting on a day, crowd vs single tree, importance, honest scoreboard (real model from the rain-tomorrow ladder project) |
 | [overfitting-explorer.html](interactive-ml-concepts/overfitting-explorer.html) | Overfitting, validation set, leakage & model comparison — real in-browser models, live decision boundary, train/test U-curve |
 | [confusion-matrix-explorer.html](interactive-ml-concepts/confusion-matrix-explorer.html) | Confusion matrix, precision, recall — threshold slider |
 | [cnn.html](interactive-ml-concepts/cnn.html) | Convolutional neural networks — animated diagrams |
