@@ -122,6 +122,11 @@ table.map{width:100%; border-collapse:collapse; margin:10px 0; font-size:.93rem;
 .langs button+button{border-inline-start:1px solid var(--border);}
 .langs button[aria-pressed="true"]{background:var(--accent); color:var(--on-accent);}
 @media (max-width:420px){ .brand{font-size:.8rem; line-height:1.3;} .langs button{padding:0 8px; font-size:.78rem;} }
+.clip{border:1px solid var(--border); border-radius:12px; overflow:hidden; background:var(--card-2); margin:12px 0; max-width:330px;}
+.clip video{width:100%; height:auto; display:block;}
+.clip figcaption{padding:8px 10px; font-size:.88rem; font-weight:600;}
+[hidden]{display:none !important;}
+.step .opts{margin-top:10px;}
 </style>
 </head>
 <body>
@@ -205,7 +210,12 @@ table.map{width:100%; border-collapse:collapse; margin:10px 0; font-size:.93rem;
     <p class="lead"><span data-t="40">עושים את זה פעם אחת מהמחשב, Mac או Windows. לא צריך לדעת לתכנת: ה-AI בונה את החיבור, אתם מעתיקים ומדביקים.</span></p>
 
     <div class="step">
-      <h3><i>1</i><span data-t="41">פותחים את Codex</span></h3>
+      <h3><i>1</i><span data-t="82">פותחים את הכלי שעובד על המחשב</span></h3>
+      <div class="opts" role="group">
+        <button class="opt" type="button" data-tool="codex" aria-pressed="true"><span data-t="83">יש לי ChatGPT<small>גם חשבון חינמי</small></span></button>
+        <button class="opt" type="button" data-tool="claude" aria-pressed="false"><span data-t="84">יש לי מנוי ל-Claude<small>לא צריך את ChatGPT</small></span></button>
+      </div>
+      <div data-for="codex" style="margin-top:12px">
       <p><span data-t="42">Codex הוא הצד של ChatGPT שיודע לעבוד על המחשב שלכם. הוא כלול גם בחשבון החינמי, עם מגבלת שימוש.</span></p>
       <ol class="steps">
         <li><span data-t="43">הורידו את אפליקציית ChatGPT למחשב מ-<a href="https://chatgpt.com/download" target="_blank" rel="noopener"><bdi>chatgpt.com/download</bdi></a> והיכנסו לחשבון.</span></li>
@@ -217,7 +227,17 @@ table.map{width:100%; border-collapse:collapse; margin:10px 0; font-size:.93rem;
         </li>
         <li><span data-t="47">לחצו <span class="ui">New chat</span>.</span></li>
       </ol>
-      <p><span data-t="48"><b>יש לכם מנוי ל-Claude?</b> אפשר לעשות בדיוק את אותו הדבר באפליקציית Claude למחשב, בלשונית <span class="ui">Code</span>. כל שאר הצעדים זהים.</span></p>
+      </div>
+      <div data-for="claude" style="margin-top:12px" hidden>
+      <p><span data-t="85">Claude Code הוא הצד של Claude שיודע לעבוד על המחשב שלכם. הוא כלול בכל מנוי בתשלום.</span></p>
+      <ol class="steps">
+        <li><span data-t="86">הורידו את אפליקציית Claude למחשב מ-<a href="https://claude.com/download" target="_blank" rel="noopener"><bdi>claude.com/download</bdi></a> והיכנסו לחשבון.</span></li>
+        <li><span data-t="87">למעלה בסרגל הצד לחצו על הסימן <span class="ui">&lt;/&gt;</span>, שנקרא <span class="ui">Code</span>.</span>
+          <figure class="clip"><video src="../gifs/calendar-to-ai/claude-code-toggle.mp4" poster="../gifs/calendar-to-ai/claude-code-toggle.png" width="648" height="252" autoplay muted loop playsinline></video><figcaption><span data-t="88">מהצ׳אט ל-Claude Code בלחיצה אחת</span></figcaption></figure>
+        </li>
+        <li><span data-t="89">אם הוא שואל איפה לעבוד, בחרו <span class="ui">Local</span> ותיקייה כלשהי במחשב, למשל תיקייה ריקה חדשה.</span></li>
+      </ol>
+      </div>
     </div>
 
     <div class="step">
@@ -230,7 +250,7 @@ table.map{width:100%; border-collapse:collapse; margin:10px 0; font-size:.93rem;
       </ol>
     </div>
 
-    <div class="step">
+    <div class="step byTool">
       <h3><i>3</i><span data-t="54">נותנים ל-Codex לבנות את החיבור</span></h3>
       <p><span data-t="55">העתיקו את ההנחיה, הדביקו בצ׳אט של Codex ושלחו. תוך כדי הוא יבקש אישור לשמור קבצים ולגשת לאינטרנט. אשרו, ותנו לו כמה דקות לעבוד.</span></p>
       <div class="prompt"><button class="copy" type="button" data-src="wa-prompt"><span data-t="56">העתקת ההנחיה</span></button><pre id="wa-prompt"><span data-t="57">תבנה לי סקיל בשם whatsapp-read שקורא את הוואטסאפ שלי דרך Green API. קריאה בלבד: אל תכתוב שום קוד ששולח הודעות.
@@ -253,7 +273,7 @@ Claude Code: ~/.claude/skills/whatsapp-read
 כשאכתוב &quot;סרקתי&quot;: תבדוק ב-getStateInstance שהמצב authorized, תנסה באמת את שלוש הפקודות, תתקן אם משהו לא עובד, ותראה לי מי כתב לי לאחרונה.</span></pre></div>
     </div>
 
-    <div class="step">
+    <div class="step byTool">
       <h3><i>4</i><span data-t="58">מדביקים שלושה פרטים</span></h3>
       <p><span data-t="59">ייפתח לכם קובץ קטן עם שלוש שורות. העתיקו לשם מהדף של Green API, אחרי סימן השווה:</span></p>
       <table class="map"><tr><th><span data-t="60">בקובץ</span></th><th><span data-t="61">ב-Green API</span></th></tr>
@@ -264,7 +284,7 @@ Claude Code: ~/.claude/skills/whatsapp-read
       <p><span data-t="64">ה-token הוא כמו סיסמה: רק בקובץ, לא בצ׳אט.</span></p>
     </div>
 
-    <div class="step">
+    <div class="step byTool">
       <h3><i>5</i><span data-t="65">סורקים עם הטלפון</span></h3>
       <ol class="steps">
         <li><span data-t="66">בדף של Green API לחצו <span class="ui">Get QR</span>.</span></li>
@@ -273,11 +293,12 @@ Claude Code: ~/.claude/skills/whatsapp-read
       </ol>
     </div>
 
-    <div class="step">
+    <div class="step byTool">
       <h3><i>6</i><span data-t="70">שואלים</span></h3>
       <div class="say"><span><span data-t="71">מי כתב לי היום בוואטסאפ?</span></span><button class="copy" type="button"><span data-t="14">העתקה</span></button></div>
       <div class="say"><span><span data-t="72">מה סיכמתי עם משה בהודעות האחרונות?</span></span><button class="copy" type="button"><span data-t="14">העתקה</span></button></div>
-      <p><span data-t="73">ועכשיו השאלה מהסרטון. ב-Codex לחצו <span class="ui">Plugins</span> וחברו גם את <span class="ui">Google Calendar</span>, ואז:</span></p>
+      <p data-for="codex"><span data-t="73">ועכשיו השאלה מהסרטון. ב-Codex לחצו <span class="ui">Plugins</span> וחברו גם את <span class="ui">Google Calendar</span>, ואז:</span></p>
+      <p data-for="claude" hidden><span data-t="90">ועכשיו השאלה מהסרטון. ליד תיבת ההודעה לחצו <span class="ui">+</span>, בחרו <span class="ui">Connectors</span> וחברו גם את <span class="ui">Google Calendar</span>, ואז:</span></p>
       <div class="say"><span><span data-t="74">קבעתי משהו עם משה ושכחתי להכניס ליומן?</span></span><button class="copy" type="button"><span data-t="14">העתקה</span></button></div>
       <p><span data-t="75">הוא מחפש בוואטסאפ, בודק ביומן וחוזר אליכם עם תשובה. עכשיו הוא עובד אצלכם.</span></p>
       <details class="path"><summary><span data-t="17">לא עובד?</span></summary><div class="body"><ul class="plain">
@@ -383,7 +404,16 @@ var DICT = {
 "78": "The connection dropped? Scan again on the same instance. Don’t delete the instance, there is only one free one per account.",
 "79": "<b>Read only, don’t send<\/b>Don’t send messages through this connection. The free Green API plan does let you message 3 different contacts a month, but if Meta detects it, it may block your account. The prompt in step 3 builds a connection that only reads.",
 "80": "Stuck? Tell me in the video’s comments which step you stopped at.",
-"81": "Bonim Bina · Zachar Adinaev · December 2026"
+"81": "Bonim Bina · Zachar Adinaev · December 2026",
+"82": "Open the tool that works on your computer",
+"83": "I have ChatGPT<small>a free account works too<\/small>",
+"84": "I have a Claude subscription<small>no need for ChatGPT<\/small>",
+"85": "Claude Code is the side of Claude that can work on your computer. It’s included in every paid plan.",
+"86": "Download the Claude desktop app from <a href=\"https://claude.com/download\" target=\"_blank\" rel=\"noopener\"><bdi>claude.com/download<\/bdi><\/a> and sign in.",
+"87": "At the top of the sidebar, click the <span class=\"ui\">&lt;/&gt;<\/span> icon, called <span class=\"ui\">Code<\/span>.",
+"88": "From chat to Claude Code in one click",
+"89": "If it asks where to work, choose <span class=\"ui\">Local<\/span> and any folder on your computer, for example a new empty one.",
+"90": "And now the question from the video. Next to the message box click <span class=\"ui\">+<\/span>, choose <span class=\"ui\">Connectors<\/span>, connect <span class=\"ui\">Google Calendar<\/span> too, and then:"
 },
 "ru": {
 "0": "Bonim Bina · Захар Адинаев",
@@ -467,20 +497,45 @@ var DICT = {
 "78": "Подключение оборвалось? Отсканируйте код заново в том же instance. Не удаляйте его: бесплатный instance только один на аккаунт.",
 "79": "<b>Только читаем, не отправляем<\/b>Не отправляйте сообщения через это подключение. Бесплатный тариф Green API позволяет писать 3 разным контактам в месяц, но если Meta это обнаружит, она может заблокировать ваш аккаунт. Текст из шага 3 строит подключение, которое только читает.",
 "80": "Застряли? Напишите в комментариях к видео, на каком шаге остановились.",
-"81": "Bonim Bina · Захар Адинаев · декабрь 2026"
+"81": "Bonim Bina · Захар Адинаев · декабрь 2026",
+"82": "Открываем инструмент, который работает на компьютере",
+"83": "У меня ChatGPT<small>подойдёт и бесплатный<\/small>",
+"84": "У меня подписка на Claude<small>ChatGPT не нужен<\/small>",
+"85": "Claude Code — это часть Claude, которая умеет работать на вашем компьютере. Она входит в любую платную подписку.",
+"86": "Скачайте приложение Claude для компьютера с <a href=\"https://claude.com/download\" target=\"_blank\" rel=\"noopener\"><bdi>claude.com/download<\/bdi><\/a> и войдите в аккаунт.",
+"87": "Вверху боковой панели нажмите значок <span class=\"ui\">&lt;/&gt;<\/span>, он называется <span class=\"ui\">Code<\/span>.",
+"88": "Из чата в Claude Code одним нажатием",
+"89": "Если он спросит, где работать, выберите <span class=\"ui\">Local<\/span> и любую папку на компьютере, например новую пустую.",
+"90": "А теперь вопрос из видео. Рядом с полем сообщения нажмите <span class=\"ui\">+<\/span>, выберите <span class=\"ui\">Connectors<\/span>, подключите ещё <span class=\"ui\">Google Calendar<\/span>, и затем:"
 }
 };
 DICT.he = {}; TITLES.he = document.title;
 document.querySelectorAll('[data-t]').forEach(function(e){ DICT.he[e.dataset.t] = e.innerHTML; });
+var TOOL = 'codex';
+function fill(){
+  document.querySelectorAll('[data-t]').forEach(function(e){
+    var h = DICT[LANG][e.dataset.t];
+    if(TOOL === 'claude' && e.closest('.byTool') && !e.closest('pre')) h = h.replace(/Codex/g, 'Claude Code');
+    e.innerHTML = h;
+  });
+}
+function setTool(t){
+  TOOL = (t === 'claude') ? 'claude' : 'codex';
+  document.querySelectorAll('[data-for]').forEach(function(e){ e.hidden = (e.dataset.for !== TOOL); });
+  document.querySelectorAll('[data-tool]').forEach(function(b){ b.setAttribute('aria-pressed', String(b.dataset.tool === TOOL)); });
+  fill();
+  if(TOOL === 'claude'){ var v = document.querySelector('.clip video'); if(v){ var r = v.play(); if(r && r.catch) r.catch(function(){}); } }
+}
 function setLang(l){
   if(!DICT[l]) l = 'he';
   LANG = l;
   document.documentElement.lang = l; document.documentElement.dir = (l === 'he') ? 'rtl' : 'ltr';
   document.title = TITLES[l];
-  document.querySelectorAll('[data-t]').forEach(function(e){ e.innerHTML = DICT[l][e.dataset.t]; });
+  fill();
   document.querySelectorAll('[data-lang]').forEach(function(b){ b.setAttribute('aria-pressed', String(b.dataset.lang === l)); });
   try{ var u = new URL(location.href); if(l === 'he') u.searchParams.delete('lang'); else u.searchParams.set('lang', l); history.replaceState(null, '', u); }catch(e){}
 }
+document.querySelectorAll('[data-tool]').forEach(function(b){ b.addEventListener('click', function(){ setTool(b.dataset.tool); }); });
 document.querySelectorAll('[data-lang]').forEach(function(b){ b.addEventListener('click', function(){ setLang(b.dataset.lang); }); });
 function applyTheme(t){
   t = (t === 'dark') ? 'dark' : 'light';
@@ -525,6 +580,7 @@ window.addEventListener('beforeprint', function(){ document.querySelectorAll('de
   applyTheme(document.documentElement.dataset.theme);
   var ai = (new URLSearchParams(location.search).get('ai') || '').toLowerCase();
   if(document.getElementById('p-' + ai)) showTab(ai);
+  if(ai === 'claude') setTool('claude');
   var l = new URLSearchParams(location.search).get('lang');
   if(l){ setLang(l); if(location.hash){ var h = document.getElementById(location.hash.slice(1)); if(h) h.scrollIntoView(); } }
 })();
