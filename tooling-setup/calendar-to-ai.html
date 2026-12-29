@@ -75,9 +75,9 @@ details.path[open]>summary::after{transform:rotate(180deg);}
 .tag.risk{background:var(--danger-bg); color:var(--danger);}
 .body{padding:2px 16px 16px;}
 ol.steps{list-style:none; counter-reset:s; margin:8px 0 4px;}
-ol.steps>li{counter-increment:s; position:relative; padding:8px 44px 8px 0; border-top:1px dashed var(--border);}
+ol.steps>li{counter-increment:s; position:relative; padding-block:8px; padding-inline:44px 0; border-top:1px dashed var(--border);}
 ol.steps>li:first-child{border-top:0;}
-ol.steps>li::before{content:counter(s); position:absolute; right:0; top:9px; width:30px; height:30px; border-radius:50%; background:linear-gradient(120deg,var(--accent),var(--accent-2)); color:var(--on-accent); font-weight:700; display:grid; place-items:center; font-size:.92rem;}
+ol.steps>li::before{content:counter(s); position:absolute; inset-inline-start:0; top:9px; width:30px; height:30px; border-radius:50%; background:linear-gradient(120deg,var(--accent),var(--accent-2)); color:var(--on-accent); font-weight:700; display:grid; place-items:center; font-size:.92rem;}
 .ui{direction:ltr; unicode-bidi:isolate; display:inline-block; max-width:100%; background:var(--chip); border:1px solid var(--border); border-radius:7px; padding:0 7px; font-size:.9em; font-weight:600; overflow-wrap:anywhere; text-align:left;}
 .say{display:flex; align-items:center; gap:8px; background:var(--chip); border:1px solid var(--border); border-radius:12px; padding:9px 12px; margin:8px 0; font-weight:600;}
 .say span{flex:1;}
@@ -87,7 +87,7 @@ ol.steps>li::before{content:counter(s); position:absolute; right:0; top:9px; wid
 .note.info{background:var(--info-bg);} .note.warn{background:var(--warn-bg);} .note.ok{background:var(--ok-bg);} .note.danger{background:var(--danger-bg); border-color:var(--danger);}
 .note b:first-child{display:block; margin-bottom:2px;}
 .note a{color:var(--text);}
-ul.plain{margin:6px 18px 0 0;} ul.plain li{margin:4px 0;}
+ul.plain{margin-block:6px 0; margin-inline:18px 0;} ul.plain li{margin:4px 0;}
 .src{font-size:.86rem; color:var(--muted); margin-top:12px;}
 .src a{color:var(--muted);}
 footer{margin-top:30px; text-align:center; color:var(--muted); font-size:.88rem;}
@@ -111,33 +111,39 @@ footer p{margin-top:6px;}
 .shots .ring{position:absolute; border:3px solid #f472b6; border-radius:10px;}
 .shots figcaption{padding:8px 10px; font-size:.88rem; font-weight:600;}
 .prompt{background:var(--chip); border:1px solid var(--border); border-radius:12px; margin:10px 0; overflow:hidden;}
-.prompt pre{unicode-bidi:plaintext; text-align:right; white-space:pre-wrap; overflow-wrap:anywhere; font:inherit; font-size:.88rem; line-height:1.65; padding:12px 14px; max-height:190px; overflow-y:auto;}
+.prompt pre{unicode-bidi:plaintext; text-align:start; white-space:pre-wrap; overflow-wrap:anywhere; font:inherit; font-size:.88rem; line-height:1.65; padding:12px 14px; max-height:190px; overflow-y:auto;}
 .prompt .copy{display:block; width:100%; border:0; border-radius:0; background:linear-gradient(120deg,var(--accent),var(--accent-2)); color:var(--on-accent); font-weight:700; font-size:1rem; min-height:48px;}
-table.map{width:100%; border-collapse:collapse; margin:10px 0; font-size:.93rem;} table.map td,table.map th{border:1px solid var(--border); padding:8px; text-align:right;}
+table.map{width:100%; border-collapse:collapse; margin:10px 0; font-size:.93rem;} table.map td,table.map th{border:1px solid var(--border); padding:8px; text-align:start;}
 .fine{font-size:.9rem; color:var(--muted); margin-top:14px;}
 .tabs{position:static; margin-top:10px; background:none;}
+.tools{display:flex; align-items:center; gap:8px;}
+.langs{display:flex; border:1px solid var(--border-strong); border-radius:999px; overflow:hidden; background:var(--card);}
+.langs button{border:0; background:none; color:var(--text-2); font:inherit; font-size:.84rem; font-weight:600; padding:0 11px; min-height:42px; cursor:pointer;}
+.langs button+button{border-inline-start:1px solid var(--border);}
+.langs button[aria-pressed="true"]{background:var(--accent); color:var(--on-accent);}
+@media (max-width:420px){ .brand{font-size:.8rem; line-height:1.3;} .langs button{padding:0 8px; font-size:.78rem;} }
 </style>
 </head>
 <body>
 <div class="wrap">
   <div class="topbar">
-    <div class="brand">בונים בינה · זכר עדינייב</div>
-    <button class="theme-btn" id="btn-theme" type="button" aria-label="החלפת מצב תצוגה" onclick="toggleTheme()">🌙</button>
+    <div class="brand"><span data-t="0">בונים בינה · זכר עדינייב</span></div>
+    <div class="tools"><div class="langs" role="group" aria-label="Language"><button type="button" data-lang="he" aria-pressed="true">עברית</button><button type="button" data-lang="en" aria-pressed="false">English</button><button type="button" data-lang="ru" aria-pressed="false">Русский</button></div><button class="theme-btn" id="btn-theme" type="button" aria-label="החלפת מצב תצוגה" onclick="toggleTheme()">🌙</button></div>
   </div>
 
   <header class="hero">
-    <h1>מחברים את היומן והוואטסאפ ל-AI שלכם</h1>
-    <p class="sub">המדריך שהבטחתי בסרטון. בסוף תוכלו לשאול את ה-AI שלכם: ״קבעתי משהו עם משה ושכחתי להכניס ליומן?״</p>
+    <h1><span data-t="1">מחברים את היומן והוואטסאפ ל-AI שלכם</span></h1>
+    <p class="sub"><span data-t="2">המדריך שהבטחתי בסרטון. בסוף תוכלו לשאול את ה-AI שלכם: ״קבעתי משהו עם משה ושכחתי להכניס ליומן?״</span></p>
     <div class="doors">
-      <a class="door" href="#calendar">📅 היומן<small>כמה לחיצות, אפשר גם מהטלפון</small></a>
-      <a class="door" href="#whatsapp">💬 הוואטסאפ<small>שישה צעדים, מהמחשב</small></a>
+      <a class="door" href="#calendar"><span data-t="3">📅 היומן</span><small><span data-t="4">כמה לחיצות, אפשר גם מהטלפון</span></small></a>
+      <a class="door" href="#whatsapp"><span data-t="5">💬 הוואטסאפ</span><small><span data-t="6">שישה צעדים, מהמחשב</span></small></a>
     </div>
   </header>
 
   <!-- ===== Calendar ===== -->
   <section class="card" id="calendar">
-    <h2>📅 מחברים את היומן</h2>
-    <p class="lead">בחרו את ה-AI שלכם:</p>
+    <h2><span data-t="7">📅 מחברים את היומן</span></h2>
+    <p class="lead"><span data-t="8">בחרו את ה-AI שלכם:</span></p>
     <div class="tabs" role="tablist" aria-label="בחירת כלי">
       <button class="tab" role="tab" type="button" id="tab-chatgpt" data-tab="chatgpt" aria-selected="true" aria-controls="p-chatgpt">ChatGPT</button>
       <button class="tab" role="tab" type="button" id="tab-claude" data-tab="claude" aria-selected="false" aria-controls="p-claude">Claude</button>
@@ -146,88 +152,88 @@ table.map{width:100%; border-collapse:collapse; margin:10px 0; font-size:.93rem;
 
     <div class="panel show" id="p-chatgpt" role="tabpanel" aria-labelledby="tab-chatgpt">
       <ol class="steps">
-        <li>בתפריט הצד של ChatGPT לחצו על <span class="ui">Plugins</span>.</li>
-        <li>בחרו <span class="ui">Google Calendar</span> ולחצו <span class="ui">Install plugin</span> או <span class="ui">Connect</span>.</li>
-        <li>היכנסו לחשבון Google שלכם וסמנו את כל ההרשאות.</li>
-        <li>בצ׳אט חדש שאלו: <div class="say"><span>מה יש לי מחר ביומן?</span><button class="copy" type="button">העתקה</button></div></li>
+        <li><span data-t="9">בתפריט הצד של ChatGPT לחצו על <span class="ui">Plugins</span>.</span></li>
+        <li><span data-t="10">בחרו <span class="ui">Google Calendar</span> ולחצו <span class="ui">Install plugin</span> או <span class="ui">Connect</span>.</span></li>
+        <li><span data-t="11">היכנסו לחשבון Google שלכם וסמנו את כל ההרשאות.</span></li>
+        <li><span data-t="12">בצ׳אט חדש שאלו: </span><div class="say"><span><span data-t="13">מה יש לי מחר ביומן?</span></span><button class="copy" type="button"><span data-t="14">העתקה</span></button></div></li>
       </ol>
-      <details class="path"><summary>היומן שלכם ב-Apple או ב-Outlook?</summary><div class="body">
-        <p>באותו מסך <span class="ui">Plugins</span> בחרו <span class="ui">Outlook Calendar</span> או <span class="ui">iCloud Calendar</span>. ב-iCloud יוצרים קודם <a href="https://support.apple.com/en-us/102654" target="_blank" rel="noopener">סיסמה ייעודית לאפליקציה</a> אצל Apple, ומזינים אותה בטופס החיבור.</p>
+      <details class="path"><summary><span data-t="15">היומן שלכם ב-Apple או ב-Outlook?</span></summary><div class="body">
+        <p><span data-t="16">באותו מסך <span class="ui">Plugins</span> בחרו <span class="ui">Outlook Calendar</span> או <span class="ui">iCloud Calendar</span>. ב-iCloud יוצרים קודם <a href="https://support.apple.com/en-us/102654" target="_blank" rel="noopener">סיסמה ייעודית לאפליקציה</a> אצל Apple, ומזינים אותה בטופס החיבור.</span></p>
       </div></details>
-      <details class="path"><summary>לא עובד?</summary><div class="body">
-        <ul class="plain"><li>לא רואים <span class="ui">Plugins</span>? עדכנו את האפליקציה, או חברו מהמחשב באתר <bdi>chatgpt.com</bdi>.</li><li>הוא לא פונה ליומן? הקלידו <span class="ui">@</span> ובחרו Google Calendar.</li></ul>
-        <p class="src"><a href="https://help.openai.com/en/articles/20001494-connecting-and-managing-app-accounts-in-chatgpt" target="_blank" rel="noopener">דף העזרה של OpenAI</a></p>
+      <details class="path"><summary><span data-t="17">לא עובד?</span></summary><div class="body">
+        <ul class="plain"><li><span data-t="18">לא רואים <span class="ui">Plugins</span>? עדכנו את האפליקציה, או חברו מהמחשב באתר <bdi>chatgpt.com</bdi>.</span></li><li><span data-t="19">הוא לא פונה ליומן? הקלידו <span class="ui">@</span> ובחרו Google Calendar.</span></li></ul>
+        <p class="src"><a href="https://help.openai.com/en/articles/20001494-connecting-and-managing-app-accounts-in-chatgpt" target="_blank" rel="noopener"><span data-t="20">דף העזרה של OpenAI</span></a></p>
       </div></details>
     </div>
 
     <div class="panel" id="p-claude" role="tabpanel" aria-labelledby="tab-claude">
-      <p style="margin-top:12px"><b>בטלפון:</b></p>
+      <p style="margin-top:12px"><span data-t="21"><b>בטלפון:</b></span></p>
       <ol class="steps">
-        <li>פתחו את האפליקציה של Claude ושאלו: <div class="say"><span>מה יש לי מחר ביומן?</span><button class="copy" type="button">העתקה</button></div></li>
-        <li>אשרו לו גישה ליומן. זהו.</li>
+        <li><span data-t="22">פתחו את האפליקציה של Claude ושאלו: </span><div class="say"><span><span data-t="13">מה יש לי מחר ביומן?</span></span><button class="copy" type="button"><span data-t="14">העתקה</span></button></div></li>
+        <li><span data-t="23">אשרו לו גישה ליומן. זהו.</span></li>
       </ol>
-      <p style="margin-top:12px"><b>במחשב, עם Google Calendar:</b></p>
+      <p style="margin-top:12px"><span data-t="24"><b>במחשב, עם Google Calendar:</b></span></p>
       <ol class="steps">
-        <li>היכנסו אל <a href="https://claude.ai/customize/connectors" target="_blank" rel="noopener"><span class="ui">claude.ai/<wbr>customize/<wbr>connectors</span></a></li>
-        <li>בחרו <span class="ui">Google Calendar</span>, לחצו <span class="ui">Connect</span> ואשרו בחשבון Google.</li>
-        <li>בצ׳אט לחצו <span class="ui">+</span>, הפעילו את Google Calendar ושאלו.</li>
+        <li><span data-t="25">היכנסו אל </span><a href="https://claude.ai/customize/connectors" target="_blank" rel="noopener"><span class="ui">claude.ai/<wbr>customize/<wbr>connectors</span></a></li>
+        <li><span data-t="26">בחרו <span class="ui">Google Calendar</span>, לחצו <span class="ui">Connect</span> ואשרו בחשבון Google.</span></li>
+        <li><span data-t="27">בצ׳אט לחצו <span class="ui">+</span>, הפעילו את Google Calendar ושאלו.</span></li>
       </ol>
-      <details class="path"><summary>היומן שלכם ב-Outlook?</summary><div class="body"><p>באותו דף בחרו <span class="ui">Microsoft 365</span> ואז <span class="ui">Personal account</span>. בחשבון של העבודה צריך אישור מהמחשוב.</p></div></details>
-      <details class="path"><summary>לא עובד?</summary><div class="body">
-        <p>הטלפון לא ביקש אישור? באייפון: ״הגדרות״, ״פרטיות ואבטחה״, ״לוחות שנה״. באנדרואיד: ״הגדרות״, ״אפליקציות״, Claude, ״הרשאות״. שם מפעילים את Claude.</p>
-        <p class="src"><a href="https://claude.com/docs/connectors/google/calendar" target="_blank" rel="noopener">דף העזרה של Anthropic</a></p>
+      <details class="path"><summary><span data-t="28">היומן שלכם ב-Outlook?</span></summary><div class="body"><p><span data-t="29">באותו דף בחרו <span class="ui">Microsoft 365</span> ואז <span class="ui">Personal account</span>. בחשבון של העבודה צריך אישור מהמחשוב.</span></p></div></details>
+      <details class="path"><summary><span data-t="17">לא עובד?</span></summary><div class="body">
+        <p><span data-t="30">הטלפון לא ביקש אישור? באייפון: ״הגדרות״, ״פרטיות ואבטחה״, ״לוחות שנה״. באנדרואיד: ״הגדרות״, ״אפליקציות״, Claude, ״הרשאות״. שם מפעילים את Claude.</span></p>
+        <p class="src"><a href="https://claude.com/docs/connectors/google/calendar" target="_blank" rel="noopener"><span data-t="31">דף העזרה של Anthropic</span></a></p>
       </div></details>
     </div>
 
     <div class="panel" id="p-gemini" role="tabpanel" aria-labelledby="tab-gemini">
       <ol class="steps">
-        <li>פתחו את Gemini עם חשבון Google שבו היומן שלכם.</li>
-        <li>שאלו: <div class="say"><span><bdi dir="ltr">@Google Calendar</bdi> מה יש לי מחר ביומן?</span><button class="copy" type="button">העתקה</button></div></li>
-        <li>אשרו לו לחבר את <span class="ui">Google Workspace</span>. זהו.</li>
+        <li><span data-t="32">פתחו את Gemini עם חשבון Google שבו היומן שלכם.</span></li>
+        <li><span data-t="33">שאלו: </span><div class="say"><span><span data-t="34"><bdi dir="ltr">@Google Calendar</bdi> מה יש לי מחר ביומן?</span></span><button class="copy" type="button"><span data-t="14">העתקה</span></button></div></li>
+        <li><span data-t="35">אשרו לו לחבר את <span class="ui">Google Workspace</span>. זהו.</span></li>
       </ol>
-      <details class="path"><summary>היומן שלכם ב-Apple או ב-Outlook?</summary><div class="body"><p>את אלה מחברים דרך ChatGPT או Claude. עברו ללשונית שלהם למעלה.</p></div></details>
-      <details class="path"><summary>לא עובד?</summary><div class="body">
-        <p>ודאו שההגדרה ״היסטוריה״ של Gemini פועלת. עדיין לא? ב-Gmail במחשב: ״הגדרות״, ״הצגת כל ההגדרות״, ״ניהול ההגדרות של התכונות החכמות ב-Workspace״, מפעילים את ״התכונות החכמות במוצרים אחרים של Google״ ושומרים.</p>
-        <p class="src"><a href="https://support.google.com/gemini/answer/15229592?hl=iw" target="_blank" rel="noopener">דף העזרה של Google</a></p>
+      <details class="path"><summary><span data-t="15">היומן שלכם ב-Apple או ב-Outlook?</span></summary><div class="body"><p><span data-t="36">את אלה מחברים דרך ChatGPT או Claude. עברו ללשונית שלהם למעלה.</span></p></div></details>
+      <details class="path"><summary><span data-t="17">לא עובד?</span></summary><div class="body">
+        <p><span data-t="37">ודאו שההגדרה ״היסטוריה״ של Gemini פועלת. עדיין לא? ב-Gmail במחשב: ״הגדרות״, ״הצגת כל ההגדרות״, ״ניהול ההגדרות של התכונות החכמות ב-Workspace״, מפעילים את ״התכונות החכמות במוצרים אחרים של Google״ ושומרים.</span></p>
+        <p class="src"><a href="https://support.google.com/gemini/answer/15229592?hl=iw" target="_blank" rel="noopener"><span data-t="38">דף העזרה של Google</span></a></p>
       </div></details>
     </div>
   </section>
 
   <!-- ===== WhatsApp ===== -->
   <section class="card" id="whatsapp">
-    <h2>💬 מחברים את הוואטסאפ</h2>
-    <p class="lead">עושים את זה פעם אחת מהמחשב, Mac או Windows. לא צריך לדעת לתכנת: ה-AI בונה את החיבור, אתם מעתיקים ומדביקים.</p>
+    <h2><span data-t="39">💬 מחברים את הוואטסאפ</span></h2>
+    <p class="lead"><span data-t="40">עושים את זה פעם אחת מהמחשב, Mac או Windows. לא צריך לדעת לתכנת: ה-AI בונה את החיבור, אתם מעתיקים ומדביקים.</span></p>
 
     <div class="step">
-      <h3><i>1</i>פותחים את Codex</h3>
-      <p>Codex הוא הצד של ChatGPT שיודע לעבוד על המחשב שלכם. הוא כלול גם בחשבון החינמי, עם מגבלת שימוש.</p>
+      <h3><i>1</i><span data-t="41">פותחים את Codex</span></h3>
+      <p><span data-t="42">Codex הוא הצד של ChatGPT שיודע לעבוד על המחשב שלכם. הוא כלול גם בחשבון החינמי, עם מגבלת שימוש.</span></p>
       <ol class="steps">
-        <li>הורידו את אפליקציית ChatGPT למחשב מ-<a href="https://chatgpt.com/download" target="_blank" rel="noopener"><bdi>chatgpt.com/download</bdi></a> והיכנסו לחשבון.</li>
-        <li>למעלה בצד שמאל לחצו על <span class="ui">ChatGPT</span> ובחרו <span class="ui">Codex</span>.
+        <li><span data-t="43">הורידו את אפליקציית ChatGPT למחשב מ-<a href="https://chatgpt.com/download" target="_blank" rel="noopener"><bdi>chatgpt.com/download</bdi></a> והיכנסו לחשבון.</span></li>
+        <li><span data-t="44">למעלה בצד שמאל לחצו על <span class="ui">ChatGPT</span> ובחרו <span class="ui">Codex</span>.</span>
           <div class="shots">
-            <figure><span class="pic"><img src="../gifs/calendar-to-ai/chatgpt-menu.png" alt="התפריט של ChatGPT, עם השם ChatGPT למעלה משמאל" width="660" height="762"><span class="ring" style="left:3%;top:34%;width:38%;height:19%"></span></span><figcaption>לוחצים כאן</figcaption></figure>
-            <figure><span class="pic"><img src="../gifs/calendar-to-ai/codex-menu.png" alt="אותו תפריט אחרי המעבר, עם השם Codex למעלה משמאל" width="666" height="728"><span class="ring" style="left:3%;top:41%;width:30%;height:19%"></span></span><figcaption>ככה זה נראה אחרי המעבר</figcaption></figure>
+            <figure><span class="pic"><img src="../gifs/calendar-to-ai/chatgpt-menu.png" alt="התפריט של ChatGPT, עם השם ChatGPT למעלה משמאל" width="660" height="762"><span class="ring" style="left:3%;top:34%;width:38%;height:19%"></span></span><figcaption><span data-t="45">לוחצים כאן</span></figcaption></figure>
+            <figure><span class="pic"><img src="../gifs/calendar-to-ai/codex-menu.png" alt="אותו תפריט אחרי המעבר, עם השם Codex למעלה משמאל" width="666" height="728"><span class="ring" style="left:3%;top:41%;width:30%;height:19%"></span></span><figcaption><span data-t="46">ככה זה נראה אחרי המעבר</span></figcaption></figure>
           </div>
         </li>
-        <li>לחצו <span class="ui">New chat</span>.</li>
+        <li><span data-t="47">לחצו <span class="ui">New chat</span>.</span></li>
       </ol>
-      <p><b>יש לכם מנוי ל-Claude?</b> אפשר לעשות בדיוק את אותו הדבר באפליקציית Claude למחשב, בלשונית <span class="ui">Code</span>. כל שאר הצעדים זהים.</p>
+      <p><span data-t="48"><b>יש לכם מנוי ל-Claude?</b> אפשר לעשות בדיוק את אותו הדבר באפליקציית Claude למחשב, בלשונית <span class="ui">Code</span>. כל שאר הצעדים זהים.</span></p>
     </div>
 
     <div class="step">
-      <h3><i>2</i>פותחים חשבון חינמי ב-Green API</h3>
-      <p>זה השירות שמעביר את ההודעות מהוואטסאפ שלכם ל-AI.</p>
+      <h3><i>2</i><span data-t="49">פותחים חשבון חינמי ב-Green API</span></h3>
+      <p><span data-t="50">זה השירות שמעביר את ההודעות מהוואטסאפ שלכם ל-AI.</span></p>
       <ol class="steps">
-        <li>היכנסו אל <a href="https://console.green-api.com" target="_blank" rel="noopener"><bdi>console.green-api.com</bdi></a>, הירשמו עם מייל והקלידו את הקוד שקיבלתם.</li>
-        <li>לחצו <span class="ui">Create an instance</span> ובחרו <span class="ui">Developer</span>, המסלול החינמי.</li>
-        <li>היכנסו ל-instance שנוצר והשאירו את הדף פתוח. עוד לא סורקים כלום.</li>
+        <li><span data-t="51">היכנסו אל <a href="https://console.green-api.com" target="_blank" rel="noopener"><bdi>console.green-api.com</bdi></a>, הירשמו עם מייל והקלידו את הקוד שקיבלתם.</span></li>
+        <li><span data-t="52">לחצו <span class="ui">Create an instance</span> ובחרו <span class="ui">Developer</span>, המסלול החינמי.</span></li>
+        <li><span data-t="53">היכנסו ל-instance שנוצר והשאירו את הדף פתוח. עוד לא סורקים כלום.</span></li>
       </ol>
     </div>
 
     <div class="step">
-      <h3><i>3</i>נותנים ל-Codex לבנות את החיבור</h3>
-      <p>העתיקו את ההנחיה, הדביקו בצ׳אט של Codex ושלחו. תוך כדי הוא יבקש אישור לשמור קבצים ולגשת לאינטרנט. אשרו, ותנו לו כמה דקות לעבוד.</p>
-      <div class="prompt"><button class="copy" type="button" data-src="wa-prompt">העתקת ההנחיה</button><pre id="wa-prompt">תבנה לי סקיל בשם whatsapp-read שקורא את הוואטסאפ שלי דרך Green API. קריאה בלבד: אל תכתוב שום קוד ששולח הודעות.
+      <h3><i>3</i><span data-t="54">נותנים ל-Codex לבנות את החיבור</span></h3>
+      <p><span data-t="55">העתיקו את ההנחיה, הדביקו בצ׳אט של Codex ושלחו. תוך כדי הוא יבקש אישור לשמור קבצים ולגשת לאינטרנט. אשרו, ותנו לו כמה דקות לעבוד.</span></p>
+      <div class="prompt"><button class="copy" type="button" data-src="wa-prompt"><span data-t="56">העתקת ההנחיה</span></button><pre id="wa-prompt"><span data-t="57">תבנה לי סקיל בשם whatsapp-read שקורא את הוואטסאפ שלי דרך Green API. קריאה בלבד: אל תכתוב שום קוד ששולח הודעות.
 
 איפה, בתיקיית הבית שלי:
 Codex: ~/.agents/skills/whatsapp-read
@@ -244,52 +250,238 @@ Claude Code: ~/.claude/skills/whatsapp-read
 את הפרטים שלי תקרא מקובץ .env בתיקיית הסקיל, עם שלוש שורות: GREEN_API_URL, GREEN_API_INSTANCE, GREEN_API_TOKEN. תיצור אותו עם ערכים ריקים ותפתח לי אותו בעורך טקסט, כדי שאדביק שם. אל תבקש ממני את הערכים בצ׳אט ואל תדפיס אותם.
 
 כשאכתוב &quot;שמרתי&quot;: תפעיל ב-setSettings את incomingWebhook ואת outgoingMessageWebhook (yes), ותגיד לי לסרוק את קוד ה-QR באתר של Green API.
-כשאכתוב &quot;סרקתי&quot;: תבדוק ב-getStateInstance שהמצב authorized, תנסה באמת את שלוש הפקודות, תתקן אם משהו לא עובד, ותראה לי מי כתב לי לאחרונה.</pre></div>
+כשאכתוב &quot;סרקתי&quot;: תבדוק ב-getStateInstance שהמצב authorized, תנסה באמת את שלוש הפקודות, תתקן אם משהו לא עובד, ותראה לי מי כתב לי לאחרונה.</span></pre></div>
     </div>
 
     <div class="step">
-      <h3><i>4</i>מדביקים שלושה פרטים</h3>
-      <p>ייפתח לכם קובץ קטן עם שלוש שורות. העתיקו לשם מהדף של Green API, אחרי סימן השווה:</p>
-      <table class="map"><tr><th>בקובץ</th><th>ב-Green API</th></tr>
+      <h3><i>4</i><span data-t="58">מדביקים שלושה פרטים</span></h3>
+      <p><span data-t="59">ייפתח לכם קובץ קטן עם שלוש שורות. העתיקו לשם מהדף של Green API, אחרי סימן השווה:</span></p>
+      <table class="map"><tr><th><span data-t="60">בקובץ</span></th><th><span data-t="61">ב-Green API</span></th></tr>
         <tr><td><span class="ui">GREEN_API_URL</span></td><td><span class="ui">apiUrl</span></td></tr>
         <tr><td><span class="ui">GREEN_API_INSTANCE</span></td><td><span class="ui">idInstance</span></td></tr>
         <tr><td><span class="ui">GREEN_API_TOKEN</span></td><td><span class="ui">apiTokenInstance</span></td></tr></table>
-      <p>שמרו את הקובץ, חזרו ל-Codex וכתבו:</p><div class="say"><span>שמרתי</span><button class="copy" type="button">העתקה</button></div>
-      <p>ה-token הוא כמו סיסמה: רק בקובץ, לא בצ׳אט.</p>
+      <p><span data-t="62">שמרו את הקובץ, חזרו ל-Codex וכתבו:</span></p><div class="say"><span><span data-t="63">שמרתי</span></span><button class="copy" type="button"><span data-t="14">העתקה</span></button></div>
+      <p><span data-t="64">ה-token הוא כמו סיסמה: רק בקובץ, לא בצ׳אט.</span></p>
     </div>
 
     <div class="step">
-      <h3><i>5</i>סורקים עם הטלפון</h3>
+      <h3><i>5</i><span data-t="65">סורקים עם הטלפון</span></h3>
       <ol class="steps">
-        <li>בדף של Green API לחצו <span class="ui">Get QR</span>.</li>
-        <li>בוואטסאפ בטלפון: ״הגדרות״, ״מכשירים מקושרים״, ״קישור מכשיר״, וסורקים. בדיוק כמו וואטסאפ ווב.</li>
-        <li>חזרו ל-Codex וכתבו: <div class="say"><span>סרקתי</span><button class="copy" type="button">העתקה</button></div></li>
+        <li><span data-t="66">בדף של Green API לחצו <span class="ui">Get QR</span>.</span></li>
+        <li><span data-t="67">בוואטסאפ בטלפון: ״הגדרות״, ״מכשירים מקושרים״, ״קישור מכשיר״, וסורקים. בדיוק כמו וואטסאפ ווב.</span></li>
+        <li><span data-t="68">חזרו ל-Codex וכתבו: </span><div class="say"><span><span data-t="69">סרקתי</span></span><button class="copy" type="button"><span data-t="14">העתקה</span></button></div></li>
       </ol>
     </div>
 
     <div class="step">
-      <h3><i>6</i>שואלים</h3>
-      <div class="say"><span>מי כתב לי היום בוואטסאפ?</span><button class="copy" type="button">העתקה</button></div>
-      <div class="say"><span>מה סיכמתי עם משה בהודעות האחרונות?</span><button class="copy" type="button">העתקה</button></div>
-      <p>ועכשיו השאלה מהסרטון. ב-Codex לחצו <span class="ui">Plugins</span> וחברו גם את <span class="ui">Google Calendar</span>, ואז:</p>
-      <div class="say"><span>קבעתי משהו עם משה ושכחתי להכניס ליומן?</span><button class="copy" type="button">העתקה</button></div>
-      <p>הוא מחפש בוואטסאפ, בודק ביומן וחוזר אליכם עם תשובה. עכשיו הוא עובד אצלכם.</p>
-      <details class="path"><summary>לא עובד?</summary><div class="body"><ul class="plain">
-        <li>קיבלתם שגיאה? הדביקו אותה ל-Codex ובקשו ממנו לתקן.</li>
-        <li>הרשימה ריקה? חכו כמה דקות אחרי הסריקה ונסו שוב.</li>
-        <li>החיבור התנתק? סרקו שוב את אותו קוד. לא מוחקים את ה-instance, כי יש רק אחד חינמי לכל חשבון.</li>
+      <h3><i>6</i><span data-t="70">שואלים</span></h3>
+      <div class="say"><span><span data-t="71">מי כתב לי היום בוואטסאפ?</span></span><button class="copy" type="button"><span data-t="14">העתקה</span></button></div>
+      <div class="say"><span><span data-t="72">מה סיכמתי עם משה בהודעות האחרונות?</span></span><button class="copy" type="button"><span data-t="14">העתקה</span></button></div>
+      <p><span data-t="73">ועכשיו השאלה מהסרטון. ב-Codex לחצו <span class="ui">Plugins</span> וחברו גם את <span class="ui">Google Calendar</span>, ואז:</span></p>
+      <div class="say"><span><span data-t="74">קבעתי משהו עם משה ושכחתי להכניס ליומן?</span></span><button class="copy" type="button"><span data-t="14">העתקה</span></button></div>
+      <p><span data-t="75">הוא מחפש בוואטסאפ, בודק ביומן וחוזר אליכם עם תשובה. עכשיו הוא עובד אצלכם.</span></p>
+      <details class="path"><summary><span data-t="17">לא עובד?</span></summary><div class="body"><ul class="plain">
+        <li><span data-t="76">קיבלתם שגיאה? הדביקו אותה ל-Codex ובקשו ממנו לתקן.</span></li>
+        <li><span data-t="77">הרשימה ריקה? חכו כמה דקות אחרי הסריקה ונסו שוב.</span></li>
+        <li><span data-t="78">החיבור התנתק? סרקו שוב את אותו קוד. לא מוחקים את ה-instance, כי יש רק אחד חינמי לכל חשבון.</span></li>
       </ul></div></details>
-      <div class="note warn"><b>רק קוראים, לא שולחים</b>אל תשלחו הודעות דרך החיבור הזה. המסלול החינמי של Green API אמנם מאפשר לשלוח ל-3 אנשי קשר שונים בחודש, אבל אם מטא מזהה את זה, היא עלולה לחסום לכם את החשבון. ההנחיה בצעד 3 בונה חיבור שרק קורא.</div>
+      <div class="note warn"><span data-t="79"><b>רק קוראים, לא שולחים</b>אל תשלחו הודעות דרך החיבור הזה. המסלול החינמי של Green API אמנם מאפשר לשלוח ל-3 אנשי קשר שונים בחודש, אבל אם מטא מזהה את זה, היא עלולה לחסום לכם את החשבון. ההנחיה בצעד 3 בונה חיבור שרק קורא.</span></div>
     </div>
   </section>
 
   <footer>
-    <p>נתקעתם? כתבו לי בתגובות לסרטון באיזה צעד עצרתם.</p>
-    <p>בונים בינה · זכר עדינייב · דצמבר 2026</p>
+    <p><span data-t="80">נתקעתם? כתבו לי בתגובות לסרטון באיזה צעד עצרתם.</span></p>
+    <p><span data-t="81">בונים בינה · זכר עדינייב · דצמבר 2026</span></p>
   </footer>
 </div>
 
 <script>
+/* Translations: every translatable piece of the page is <span data-t="N">; Hebrew is the text in the page itself. */
+var LANG = 'he';
+var MSG = { he: ['הועתק','סמנו והעתיקו'], en: ['Copied','Select and copy'], ru: ['Скопировано','Выделите и скопируйте'] };
+var TITLES = { en: 'Connect your calendar and WhatsApp to your AI | Bonim Bina', ru: 'Подключаем календарь и WhatsApp к вашему ИИ | Bonim Bina' };
+var DICT = {
+"en": {
+"0": "Bonim Bina · Zachar Adinaev",
+"1": "Connect your calendar and WhatsApp to your AI",
+"2": "The guide I promised in the video. By the end you can ask your AI: “Did I set something up with Moshe and forget to put it in my calendar?”",
+"3": "📅 Calendar",
+"4": "A few taps, works on your phone too",
+"5": "💬 WhatsApp",
+"6": "Six steps, on your computer",
+"7": "📅 Connect your calendar",
+"8": "Choose your AI:",
+"9": "In the ChatGPT side menu, click <span class=\"ui\">Plugins<\/span>.",
+"10": "Choose <span class=\"ui\">Google Calendar<\/span> and click <span class=\"ui\">Install plugin<\/span> or <span class=\"ui\">Connect<\/span>.",
+"11": "Sign in to your Google account and tick all the permissions.",
+"12": "In a new chat, ask: ",
+"13": "What’s on my calendar tomorrow?",
+"14": "Copy",
+"15": "Is your calendar in Apple or Outlook?",
+"16": "On the same <span class=\"ui\">Plugins<\/span> screen choose <span class=\"ui\">Outlook Calendar<\/span> or <span class=\"ui\">iCloud Calendar<\/span>. For iCloud, first create an <a href=\"https://support.apple.com/en-us/102654\" target=\"_blank\" rel=\"noopener\">app-specific password<\/a> with Apple and enter it in the connection form.",
+"17": "Not working?",
+"18": "Can’t see <span class=\"ui\">Plugins<\/span>? Update the app, or connect from your computer at chatgpt.com.",
+"19": "It doesn’t check the calendar? Type <span class=\"ui\">@<\/span> and choose Google Calendar.",
+"20": "OpenAI help page",
+"21": "<b>On your phone:<\/b>",
+"22": "Open the Claude app and ask: ",
+"23": "Allow it to access your calendar. That’s it.",
+"24": "<b>On your computer, with Google Calendar:<\/b>",
+"25": "Go to ",
+"26": "Choose <span class=\"ui\">Google Calendar<\/span>, click <span class=\"ui\">Connect<\/span> and approve in your Google account.",
+"27": "In the chat click <span class=\"ui\">+<\/span>, turn on Google Calendar and ask.",
+"28": "Is your calendar in Outlook?",
+"29": "On the same page choose <span class=\"ui\">Microsoft 365<\/span>, then <span class=\"ui\">Personal account<\/span>. A work account needs approval from your IT team.",
+"30": "Your phone didn’t ask for permission? iPhone: Settings, Privacy &amp; Security, Calendars. Android: Settings, Apps, Claude, Permissions. Turn Claude on there.",
+"31": "Anthropic help page",
+"32": "Open Gemini with the Google account that holds your calendar.",
+"33": "Ask: ",
+"34": "@Google Calendar What’s on my calendar tomorrow?",
+"35": "Allow it to connect <span class=\"ui\">Google Workspace<\/span>. That’s it.",
+"36": "Connect these through ChatGPT or Claude. Switch to their tab above.",
+"37": "Make sure the History setting in Gemini is on. Still not? In Gmail on your computer: Settings, See all settings, Manage Workspace smart feature settings, turn on “Smart features in other Google products” and save.",
+"38": "Google help page",
+"39": "💬 Connect your WhatsApp",
+"40": "You do this once, on a Mac or Windows computer. No coding needed: the AI builds the connection, you copy and paste.",
+"41": "Open Codex",
+"42": "Codex is the side of ChatGPT that can work on your computer. It’s included in the free account too, with a usage limit.",
+"43": "Download the ChatGPT desktop app from <a href=\"https://chatgpt.com/download\" target=\"_blank\" rel=\"noopener\"><bdi>chatgpt.com/download<\/bdi><\/a> and sign in.",
+"44": "At the top left, click <span class=\"ui\">ChatGPT<\/span> and choose <span class=\"ui\">Codex<\/span>.",
+"45": "Click here",
+"46": "This is how it looks after",
+"47": "Click <span class=\"ui\">New chat<\/span>.",
+"48": "<b>Have a Claude subscription?<\/b> You can do exactly the same in the Claude desktop app, in the <span class=\"ui\">Code<\/span> tab. All the other steps are identical.",
+"49": "Open a free Green API account",
+"50": "This is the service that passes the messages from your WhatsApp to the AI.",
+"51": "Go to <a href=\"https://console.green-api.com\" target=\"_blank\" rel=\"noopener\"><bdi>console.green-api.com<\/bdi><\/a>, sign up with your email and type in the code you receive.",
+"52": "Click <span class=\"ui\">Create an instance<\/span> and choose <span class=\"ui\">Developer<\/span>, the free plan.",
+"53": "Open the instance you created and leave the page open. Don’t scan anything yet.",
+"54": "Let Codex build the connection",
+"55": "Copy the prompt, paste it into the Codex chat and send. Along the way it will ask permission to save files and use the internet. Approve, and give it a few minutes.",
+"56": "Copy the prompt",
+"57": "Build me a skill called whatsapp-read that reads my WhatsApp through Green API. Read-only: do not write any code that sends messages.\n\nWhere, in my home folder:\nCodex: ~/.agents/skills/whatsapp-read\nClaude Code: ~/.claude/skills/whatsapp-read\n\nWhat it can do:\n1. Find a contact by name. GET getContacts returns id, name, contactName for each contact. Search both names, partial matches included, and use id as the chatId.\n2. Read the latest messages with that contact, mine and theirs. POST getChatHistory with chatId and count. The type field is incoming or outgoing, and the text is in textMessage or in extendedTextMessage.text.\n3. Show who wrote to me recently, one line per chat, with name, time and last message. GET lastIncomingMessages?minutes=1440, the name is in senderContactName or senderName.\nURL structure: {GREEN_API_URL}/waInstance{GREEN_API_INSTANCE}/{method}/{GREEN_API_TOKEN}\nDocs: https://green-api.com/en/docs/api/\n\nHow: only with what is already on this computer, without installing anything. Check what is available first.\nRead my details from a .env file in the skill folder, with three lines: GREEN_API_URL, GREEN_API_INSTANCE, GREEN_API_TOKEN. Create it with empty values and open it for me in a text editor so I can paste them there. Do not ask me for the values in the chat and do not print them.\n\nWhen I write &quot;Saved&quot;: use setSettings to turn on incomingWebhook and outgoingMessageWebhook (yes), and tell me to scan the QR code on the Green API site.\nWhen I write &quot;Scanned&quot;: check with getStateInstance that the state is authorized, actually try all three commands, fix anything that does not work, and show me who wrote to me recently.",
+"58": "Paste three details",
+"59": "A small file with three lines will open. Copy these into it from the Green API page, after the equals sign:",
+"60": "In the file",
+"61": "In Green API",
+"62": "Save the file, go back to Codex and write:",
+"63": "Saved",
+"64": "The token is like a password: only in the file, not in the chat.",
+"65": "Scan with your phone",
+"66": "On the Green API page, click <span class=\"ui\">Get QR<\/span>.",
+"67": "In WhatsApp on your phone: Settings, Linked devices, Link a device, and scan. Just like WhatsApp Web.",
+"68": "Go back to Codex and write: ",
+"69": "Scanned",
+"70": "Ask",
+"71": "Who wrote to me on WhatsApp today?",
+"72": "What did Moshe and I agree on in our latest messages?",
+"73": "And now the question from the video. In Codex click <span class=\"ui\">Plugins<\/span>, connect <span class=\"ui\">Google Calendar<\/span> too, and then:",
+"74": "Did I set something up with Moshe and forget to put it in my calendar?",
+"75": "It searches WhatsApp, checks the calendar and comes back with an answer. Now it works for you.",
+"76": "Got an error? Paste it into Codex and ask it to fix it.",
+"77": "The list is empty? Wait a few minutes after scanning and try again.",
+"78": "The connection dropped? Scan again on the same instance. Don’t delete the instance, there is only one free one per account.",
+"79": "<b>Read only, don’t send<\/b>Don’t send messages through this connection. The free Green API plan does let you message 3 different contacts a month, but if Meta detects it, it may block your account. The prompt in step 3 builds a connection that only reads.",
+"80": "Stuck? Tell me in the video’s comments which step you stopped at.",
+"81": "Bonim Bina · Zachar Adinaev · December 2026"
+},
+"ru": {
+"0": "Bonim Bina · Захар Адинаев",
+"1": "Подключаем календарь и WhatsApp к вашему ИИ",
+"2": "Инструкция, которую я обещал в видео. В конце вы сможете спросить свой ИИ: «Я о чём-то договорился с Моше и забыл записать в календарь?»",
+"3": "📅 Календарь",
+"4": "Пара нажатий, можно и с телефона",
+"5": "💬 WhatsApp",
+"6": "Шесть шагов, на компьютере",
+"7": "📅 Подключаем календарь",
+"8": "Выберите свой ИИ:",
+"9": "В боковом меню ChatGPT нажмите <span class=\"ui\">Plugins<\/span>.",
+"10": "Выберите <span class=\"ui\">Google Calendar<\/span> и нажмите <span class=\"ui\">Install plugin<\/span> или <span class=\"ui\">Connect<\/span>.",
+"11": "Войдите в свой аккаунт Google и отметьте все разрешения.",
+"12": "В новом чате спросите: ",
+"13": "Что у меня завтра в календаре?",
+"14": "Копировать",
+"15": "Ваш календарь в Apple или Outlook?",
+"16": "На том же экране <span class=\"ui\">Plugins<\/span> выберите <span class=\"ui\">Outlook Calendar<\/span> или <span class=\"ui\">iCloud Calendar<\/span>. Для iCloud сначала создайте у Apple <a href=\"https://support.apple.com/ru-ru/102654\" target=\"_blank\" rel=\"noopener\">пароль приложения<\/a> и введите его в форме подключения.",
+"17": "Не работает?",
+"18": "Не видите <span class=\"ui\">Plugins<\/span>? Обновите приложение или подключите с компьютера на сайте chatgpt.com.",
+"19": "Он не обращается к календарю? Введите <span class=\"ui\">@<\/span> и выберите Google Calendar.",
+"20": "Справка OpenAI",
+"21": "<b>На телефоне:<\/b>",
+"22": "Откройте приложение Claude и спросите: ",
+"23": "Разрешите ему доступ к календарю. Готово.",
+"24": "<b>На компьютере, с Google Calendar:<\/b>",
+"25": "Откройте ",
+"26": "Выберите <span class=\"ui\">Google Calendar<\/span>, нажмите <span class=\"ui\">Connect<\/span> и подтвердите в аккаунте Google.",
+"27": "В чате нажмите <span class=\"ui\">+<\/span>, включите Google Calendar и спрашивайте.",
+"28": "Ваш календарь в Outlook?",
+"29": "На той же странице выберите <span class=\"ui\">Microsoft 365<\/span>, затем <span class=\"ui\">Personal account<\/span>. Для рабочего аккаунта нужно разрешение вашего ИТ-отдела.",
+"30": "Телефон не запросил разрешение? iPhone: «Настройки», «Конфиденциальность и безопасность», «Календари». Android: «Настройки», «Приложения», Claude, «Разрешения». Включите там доступ для Claude.",
+"31": "Справка Anthropic",
+"32": "Откройте Gemini с тем аккаунтом Google, где ваш календарь.",
+"33": "Спросите: ",
+"34": "@Google Calendar Что у меня завтра в календаре?",
+"35": "Разрешите подключить <span class=\"ui\">Google Workspace<\/span>. Готово.",
+"36": "Их подключают через ChatGPT или Claude. Перейдите на их вкладку выше.",
+"37": "Убедитесь, что в Gemini включена история. Всё ещё нет? В Gmail на компьютере: «Настройки», «Все настройки», «Изменить настройки умных функций Workspace», включите «Умные функции в других продуктах Google» и сохраните.",
+"38": "Справка Google",
+"39": "💬 Подключаем WhatsApp",
+"40": "Это делается один раз, на компьютере с Mac или Windows. Программировать не нужно: ИИ сам строит подключение, вы копируете и вставляете.",
+"41": "Открываем Codex",
+"42": "Codex — это часть ChatGPT, которая умеет работать на вашем компьютере. Он есть и в бесплатном аккаунте, с лимитом использования.",
+"43": "Скачайте приложение ChatGPT для компьютера с <a href=\"https://chatgpt.com/download\" target=\"_blank\" rel=\"noopener\"><bdi>chatgpt.com/download<\/bdi><\/a> и войдите в аккаунт.",
+"44": "Слева вверху нажмите <span class=\"ui\">ChatGPT<\/span> и выберите <span class=\"ui\">Codex<\/span>.",
+"45": "Нажмите здесь",
+"46": "Так это выглядит после",
+"47": "Нажмите <span class=\"ui\">New chat<\/span>.",
+"48": "<b>Есть подписка на Claude?<\/b> Всё то же самое можно сделать в приложении Claude для компьютера, на вкладке <span class=\"ui\">Code<\/span>. Остальные шаги такие же.",
+"49": "Открываем бесплатный аккаунт Green API",
+"50": "Этот сервис передаёт сообщения из вашего WhatsApp в ИИ.",
+"51": "Откройте <a href=\"https://console.green-api.com\" target=\"_blank\" rel=\"noopener\"><bdi>console.green-api.com<\/bdi><\/a>, зарегистрируйтесь по почте и введите полученный код.",
+"52": "Нажмите <span class=\"ui\">Create an instance<\/span> и выберите <span class=\"ui\">Developer<\/span>, бесплатный тариф.",
+"53": "Откройте созданный instance и оставьте страницу открытой. Пока ничего не сканируем.",
+"54": "Codex строит подключение",
+"55": "Скопируйте текст, вставьте в чат Codex и отправьте. По ходу он попросит разрешение сохранять файлы и выходить в интернет. Разрешите и дайте ему несколько минут.",
+"56": "Скопировать текст",
+"57": "Создай мне скилл whatsapp-read, который читает мой WhatsApp через Green API. Только чтение: не пиши никакого кода, который отправляет сообщения.\n\nГде, в моей домашней папке:\nCodex: ~/.agents/skills/whatsapp-read\nClaude Code: ~/.claude/skills/whatsapp-read\n\nЧто он умеет:\n1. Находить контакт по имени. GET getContacts возвращает для каждого контакта id, name, contactName. Искать по обоим именам, в том числе по части имени, и использовать id как chatId.\n2. Читать последние сообщения с этим контактом, мои и его. POST getChatHistory с chatId и count. Поле type равно incoming или outgoing, текст находится в textMessage или в extendedTextMessage.text.\n3. Показывать, кто мне недавно писал, одна строка на чат: имя, время и последнее сообщение. GET lastIncomingMessages?minutes=1440, имя в senderContactName или senderName.\nСтруктура адреса: {GREEN_API_URL}/waInstance{GREEN_API_INSTANCE}/{method}/{GREEN_API_TOKEN}\nДокументация: https://green-api.com/en/docs/api/\n\nКак: только с тем, что уже есть на компьютере, ничего не устанавливая. Сначала проверь, что доступно.\nМои данные читай из файла .env в папке скилла, с тремя строками: GREEN_API_URL, GREEN_API_INSTANCE, GREEN_API_TOKEN. Создай его с пустыми значениями и открой мне в текстовом редакторе, чтобы я вставил их туда. Не проси у меня эти значения в чате и не выводи их.\n\nКогда я напишу &quot;Сохранено&quot;: через setSettings включи incomingWebhook и outgoingMessageWebhook (yes) и скажи мне отсканировать QR-код на сайте Green API.\nКогда я напишу &quot;Отсканировано&quot;: проверь через getStateInstance, что состояние authorized, реально попробуй все три команды, исправь то, что не работает, и покажи, кто мне недавно писал.",
+"58": "Вставляем три значения",
+"59": "Откроется небольшой файл с тремя строками. Скопируйте туда со страницы Green API, после знака равенства:",
+"60": "В файле",
+"61": "В Green API",
+"62": "Сохраните файл, вернитесь в Codex и напишите:",
+"63": "Сохранено",
+"64": "Токен — это как пароль: только в файле, не в чате.",
+"65": "Сканируем телефоном",
+"66": "На странице Green API нажмите <span class=\"ui\">Get QR<\/span>.",
+"67": "В WhatsApp на телефоне: «Настройки», «Связанные устройства», добавьте новое устройство и отсканируйте код. Точно как в WhatsApp Web.",
+"68": "Вернитесь в Codex и напишите: ",
+"69": "Отсканировано",
+"70": "Спрашиваем",
+"71": "Кто мне сегодня писал в WhatsApp?",
+"72": "О чём мы договорились с Моше в последних сообщениях?",
+"73": "А теперь вопрос из видео. В Codex нажмите <span class=\"ui\">Plugins<\/span>, подключите ещё <span class=\"ui\">Google Calendar<\/span>, и затем:",
+"74": "Я о чём-то договорился с Моше и забыл записать в календарь?",
+"75": "Он ищет в WhatsApp, проверяет календарь и возвращается с ответом. Теперь он работает на вас.",
+"76": "Появилась ошибка? Вставьте её в Codex и попросите исправить.",
+"77": "Список пуст? Подождите несколько минут после сканирования и попробуйте снова.",
+"78": "Подключение оборвалось? Отсканируйте код заново в том же instance. Не удаляйте его: бесплатный instance только один на аккаунт.",
+"79": "<b>Только читаем, не отправляем<\/b>Не отправляйте сообщения через это подключение. Бесплатный тариф Green API позволяет писать 3 разным контактам в месяц, но если Meta это обнаружит, она может заблокировать ваш аккаунт. Текст из шага 3 строит подключение, которое только читает.",
+"80": "Застряли? Напишите в комментариях к видео, на каком шаге остановились.",
+"81": "Bonim Bina · Захар Адинаев · декабрь 2026"
+}
+};
+DICT.he = {}; TITLES.he = document.title;
+document.querySelectorAll('[data-t]').forEach(function(e){ DICT.he[e.dataset.t] = e.innerHTML; });
+function setLang(l){
+  if(!DICT[l]) l = 'he';
+  LANG = l;
+  document.documentElement.lang = l; document.documentElement.dir = (l === 'he') ? 'rtl' : 'ltr';
+  document.title = TITLES[l];
+  document.querySelectorAll('[data-t]').forEach(function(e){ e.innerHTML = DICT[l][e.dataset.t]; });
+  document.querySelectorAll('[data-lang]').forEach(function(b){ b.setAttribute('aria-pressed', String(b.dataset.lang === l)); });
+  try{ var u = new URL(location.href); if(l === 'he') u.searchParams.delete('lang'); else u.searchParams.set('lang', l); history.replaceState(null, '', u); }catch(e){}
+}
+document.querySelectorAll('[data-lang]').forEach(function(b){ b.addEventListener('click', function(){ setLang(b.dataset.lang); }); });
 function applyTheme(t){
   t = (t === 'dark') ? 'dark' : 'light';
   document.documentElement.dataset.theme = t;
@@ -306,11 +498,12 @@ function showTab(name){
 document.querySelectorAll('.tab').forEach(function(t){ t.addEventListener('click', function(){ showTab(t.dataset.tab); }); });
 document.querySelectorAll('.copy').forEach(function(btn){
   btn.addEventListener('click', function(){
-    var src = btn.dataset.src ? document.getElementById(btn.dataset.src) : btn.parentElement.querySelector('span'), text = src.textContent, label = btn.dataset.src ? 'העתקת ההנחיה' : 'העתקה';
+    if(btn.dataset.busy) return; btn.dataset.busy = '1'; setTimeout(function(){ delete btn.dataset.busy; }, 1850);
+    var src = btn.dataset.src ? document.getElementById(btn.dataset.src) : btn.parentElement.querySelector('span'), text = src.textContent, label = btn.innerHTML;
     var flash = function(ok){
-      btn.textContent = ok ? 'הועתק' : 'סמנו והעתיקו';
+      btn.textContent = ok ? MSG[LANG][0] : MSG[LANG][1];
       btn.classList.toggle('done', ok);
-      setTimeout(function(){ btn.textContent = label; btn.classList.remove('done'); }, 1800);
+      setTimeout(function(){ btn.innerHTML = label; btn.classList.remove('done'); }, 1800);
     };
     var legacy = function(){
       var ta = document.createElement('textarea'), ok = false;
@@ -332,6 +525,8 @@ window.addEventListener('beforeprint', function(){ document.querySelectorAll('de
   applyTheme(document.documentElement.dataset.theme);
   var ai = (new URLSearchParams(location.search).get('ai') || '').toLowerCase();
   if(document.getElementById('p-' + ai)) showTab(ai);
+  var l = new URLSearchParams(location.search).get('lang');
+  if(l){ setLang(l); if(location.hash){ var h = document.getElementById(location.hash.slice(1)); if(h) h.scrollIntoView(); } }
 })();
 </script>
 </body>
