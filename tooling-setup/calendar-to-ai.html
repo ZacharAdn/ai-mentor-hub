@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<script>(function(){var d=document.documentElement,t=null;d.classList.add('js');try{t=new URLSearchParams(location.search).get('theme')||localStorage.getItem('guideTheme');}catch(e){}d.dataset.theme=(t==='dark')?'dark':'light';})();</script>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>מחברים את היומן והוואטסאפ ל-AI שלכם | בונים בינה</title>
+<meta name="description" content="צעד אחרי צעד, בעברית: מחברים את היומן והוואטסאפ ל-ChatGPT, ל-Claude או ל-Gemini, ושואלים את השאלה מהסרטון.">
+<meta property="og:type" content="article">
+<meta property="og:locale" content="he_IL">
+<meta property="og:site_name" content="בונים בינה">
+<meta property="og:title" content="מחברים את היומן והוואטסאפ ל-AI שלכם">
+<meta property="og:description" content="צעד אחרי צעד, בעברית: מחברים את היומן והוואטסאפ ל-ChatGPT, ל-Claude או ל-Gemini, ושואלים את השאלה מהסרטון.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0f172a; --card:#1e293b; --card-2:#172033; --border:#334155; --border-strong:#64748b;
+  --text:#e8eefc; --text-2:#c3cee4; --muted:#93a1bd;
+  --accent:#818cf8; --accent-2:#c084fc; --accent-3:#f472b6; --on-accent:#0f172a;
+  --ok:#4ade80; --ok-bg:rgba(74,222,128,.10); --warn:#fbbf24; --warn-bg:rgba(251,191,36,.10);
+  --info:#93c5fd; --info-bg:rgba(96,165,250,.10); --danger:#fca5a5; --danger-bg:rgba(248,113,113,.12);
+  --chip:#24324b; --shadow:0 6px 28px rgba(0,0,0,.35);
+}
+html[data-theme="light"]{
+  --bg:#f4f6fa; --card:#ffffff; --card-2:#f8fafd; --border:#d9e0ea; --border-strong:#8a97ad;
+  --text:#16233c; --text-2:#33415e; --muted:#5d6b85;
+  --accent:#4f46e5; --accent-2:#7c3aed; --accent-3:#db2777; --on-accent:#ffffff;
+  --ok:#15803d; --ok-bg:#ecfdf3; --warn:#b45309; --warn-bg:#fff7e6;
+  --info:#1d4ed8; --info-bg:#eef4ff; --danger:#b91c1c; --danger-bg:#fef1f1;
+  --chip:#eef1f8; --shadow:0 6px 28px rgba(23,37,84,.09);
+}
+*{box-sizing:border-box; margin:0; padding:0;}
+body{background:var(--bg); color:var(--text); font-family:'Heebo',system-ui,-apple-system,Arial,sans-serif; line-height:1.75; font-size:17px; -webkit-text-size-adjust:100%; overflow-x:clip;}
+a{color:var(--accent); text-underline-offset:3px;}
+:focus-visible{outline:3px solid var(--accent); outline-offset:2px;}
+details>summary:focus-visible{outline-offset:-3px;}
+.wrap{max-width:760px; margin:0 auto; padding:16px 16px 56px;}
+.topbar{display:flex; justify-content:space-between; align-items:center; gap:12px; margin-bottom:10px;}
+.brand{font-weight:700; font-size:.95rem; color:var(--text-2);}
+.theme-btn{background:var(--card); border:1px solid var(--border-strong); color:var(--text); border-radius:999px; width:44px; height:44px; font-size:1.1rem; cursor:pointer;}
+.hero{padding:26px 4px 8px;}
+.hero h1{font-size:clamp(1.9rem,7vw,2.7rem); line-height:1.2; font-weight:800; background:linear-gradient(120deg,var(--accent),var(--accent-2) 55%,var(--accent-3)); -webkit-background-clip:text; background-clip:text; color:transparent;}
+.hero p.sub{font-size:1.12rem; color:var(--text-2); margin-top:10px;}
+.badge{display:inline-block; margin-top:14px; background:var(--chip); border:1px solid var(--border); color:var(--text-2); border-radius:14px; padding:5px 14px; font-size:.86rem;}
+.jump{display:block; margin-top:14px; background:var(--card); border:1.5px solid var(--border-strong); border-radius:14px; padding:12px 16px; color:var(--text); text-decoration:none; font-weight:600;}
+.jump span{color:var(--accent); text-decoration:underline; text-underline-offset:3px;}
+.card{background:var(--card); border:1px solid var(--border); border-radius:18px; padding:20px 18px; margin-top:18px; box-shadow:var(--shadow); scroll-margin-top:16px;}
+.card h2{font-size:1.35rem; line-height:1.35; margin-bottom:6px;}
+.lead{color:var(--text-2);}
+.q{font-weight:700; margin:16px 0 8px;}
+.opts{display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px;}
+.opts.three{grid-template-columns:repeat(3,minmax(0,1fr));}
+.opt{background:var(--card-2); border:1.5px solid var(--border-strong); color:var(--text); border-radius:12px; padding:12px 8px; font:inherit; font-weight:600; cursor:pointer; min-height:52px;}
+.opt[aria-pressed="true"]{border-color:var(--accent); background:var(--info-bg); box-shadow:0 0 0 2px var(--accent) inset;}
+.opt small{display:block; font-weight:400; color:var(--muted); font-size:.8rem;}
+.result{margin-top:16px; border-radius:14px; padding:14px 16px; background:var(--info-bg); border:1px solid var(--border); display:none; scroll-margin-bottom:16px;}
+.result.show{display:block;}
+.result strong{display:block; margin-bottom:4px;}
+.go{display:inline-block; margin-top:12px; background:linear-gradient(120deg,var(--accent),var(--accent-2)); color:var(--on-accent); text-decoration:none; padding:11px 18px; border-radius:12px; border:0; font:inherit; font-weight:700; cursor:pointer; min-height:44px;}
+.tabs{display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; margin-top:22px; position:sticky; top:0; z-index:5; background:var(--bg); padding:8px 0;}
+.tab{background:var(--card); border:1.5px solid var(--border-strong); color:var(--text); border-radius:12px; padding:11px 6px; font:inherit; font-weight:700; cursor:pointer; min-height:48px;}
+.tab[aria-selected="true"]{background:linear-gradient(120deg,var(--accent),var(--accent-2)); color:var(--on-accent); border-color:transparent;}
+.js .panel{display:none;} .js .panel.show{display:block;}
+.panel, #tools details.path{scroll-margin-top:84px;}
+html:not(.js) .tabs, html:not(.js) .copy, html:not(.js) .theme-btn{display:none;}
+details.path{border:1px solid var(--border); border-radius:14px; margin-top:12px; background:var(--card-2); overflow:hidden; scroll-margin-top:16px;}
+details.path>summary{list-style:none; cursor:pointer; padding:14px 16px; font-weight:700; display:flex; align-items:center; gap:10px; min-height:52px;}
+details>summary::-webkit-details-marker{display:none;}
+details.path>summary::after{content:"▾"; margin-inline-start:auto; transition:transform .2s; color:var(--muted);}
+details.path[open]>summary::after{transform:rotate(180deg);}
+.tag{font-size:.75rem; font-weight:600; border-radius:999px; padding:2px 10px; background:var(--ok-bg); color:var(--ok); border:1px solid var(--border); white-space:nowrap;}
+.tag.easy{background:var(--info-bg); color:var(--info);}
+.tag.risk{background:var(--danger-bg); color:var(--danger);}
+.body{padding:2px 16px 16px;}
+ol.steps{list-style:none; counter-reset:s; margin:8px 0 4px;}
+ol.steps>li{counter-increment:s; position:relative; padding:8px 44px 8px 0; border-top:1px dashed var(--border);}
+ol.steps>li:first-child{border-top:0;}
+ol.steps>li::before{content:counter(s); position:absolute; right:0; top:9px; width:30px; height:30px; border-radius:50%; background:linear-gradient(120deg,var(--accent),var(--accent-2)); color:var(--on-accent); font-weight:700; display:grid; place-items:center; font-size:.92rem;}
+.ui{direction:ltr; unicode-bidi:isolate; display:inline-block; max-width:100%; background:var(--chip); border:1px solid var(--border); border-radius:7px; padding:0 7px; font-size:.9em; font-weight:600; overflow-wrap:anywhere; text-align:left;}
+.say{display:flex; align-items:center; gap:8px; background:var(--chip); border:1px solid var(--border); border-radius:12px; padding:9px 12px; margin:8px 0; font-weight:600;}
+.say span{flex:1;}
+.copy{background:var(--card); border:1px solid var(--border-strong); color:var(--text); border-radius:9px; padding:5px 14px; min-height:44px; font:inherit; font-size:.82rem; cursor:pointer; white-space:nowrap;}
+.copy.done{background:var(--ok-bg); color:var(--ok);}
+.note{border-radius:12px; padding:11px 14px; margin:12px 0 0; font-size:.95rem; border:1px solid var(--border);}
+.note.info{background:var(--info-bg);} .note.warn{background:var(--warn-bg);} .note.ok{background:var(--ok-bg);} .note.danger{background:var(--danger-bg); border-color:var(--danger);}
+.note b:first-child{display:block; margin-bottom:2px;}
+.note a{color:var(--text);}
+ul.plain{margin:6px 18px 0 0;} ul.plain li{margin:4px 0;}
+.src{font-size:.86rem; color:var(--muted); margin-top:12px;}
+.src a{color:var(--muted);}
+footer{margin-top:30px; text-align:center; color:var(--muted); font-size:.88rem;}
+footer p{margin-top:6px;}
+@media (max-width:420px){ body{font-size:16px;} .opts.three,.tabs{gap:6px;} .card{padding:18px 14px;} }
+@media (prefers-reduced-motion:reduce){ details.path>summary::after{transition:none;} }
+@media print{ .js .panel{display:block;} .tabs,.copy,.theme-btn,.jump{display:none;} .card{box-shadow:none;} }
+
+.doors{display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; margin-top:18px;}
+.door{display:block; background:var(--card); border:1.5px solid var(--border-strong); border-radius:16px; padding:14px; color:var(--text); text-decoration:none; font-weight:700; font-size:1.1rem;}
+.door small{display:block; font-weight:400; color:var(--muted); font-size:.86rem; line-height:1.5;}
+.step{border-top:1px solid var(--border); padding:18px 0 6px; margin-top:16px;}
+.step h3{display:flex; align-items:center; gap:10px; font-size:1.14rem; line-height:1.35; margin-bottom:8px;}
+.step h3 i{flex:none; font-style:normal; width:34px; height:34px; border-radius:50%; display:grid; place-items:center; background:linear-gradient(120deg,var(--accent),var(--accent-2)); color:var(--on-accent);}
+.step p{margin-top:6px;}
+.shots{display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; margin:12px 0;}
+.shots figure{border:1px solid var(--border); border-radius:12px; overflow:hidden; background:var(--card-2);}
+.shots .pic{position:relative; aspect-ratio:660/420; overflow:hidden; display:block;}
+.shots img{width:100%; height:auto; display:block;}
+.step ol.steps>li::before{background:var(--chip); color:var(--text-2); border:1px solid var(--border-strong);}
+.shots .ring{position:absolute; border:3px solid #f472b6; border-radius:10px;}
+.shots figcaption{padding:8px 10px; font-size:.88rem; font-weight:600;}
+.prompt{background:var(--chip); border:1px solid var(--border); border-radius:12px; margin:10px 0; overflow:hidden;}
+.prompt pre{unicode-bidi:plaintext; text-align:right; white-space:pre-wrap; overflow-wrap:anywhere; font:inherit; font-size:.88rem; line-height:1.65; padding:12px 14px; max-height:190px; overflow-y:auto;}
+.prompt .copy{display:block; width:100%; border:0; border-radius:0; background:linear-gradient(120deg,var(--accent),var(--accent-2)); color:var(--on-accent); font-weight:700; font-size:1rem; min-height:48px;}
+table.map{width:100%; border-collapse:collapse; margin:10px 0; font-size:.93rem;} table.map td,table.map th{border:1px solid var(--border); padding:8px; text-align:right;}
+.fine{font-size:.9rem; color:var(--muted); margin-top:14px;}
+.tabs{position:static; margin-top:10px; background:none;}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="topbar">
+    <div class="brand">בונים בינה · זכר עדינייב</div>
+    <button class="theme-btn" id="btn-theme" type="button" aria-label="החלפת מצב תצוגה" onclick="toggleTheme()">🌙</button>
+  </div>
+
+  <header class="hero">
+    <h1>מחברים את היומן והוואטסאפ ל-AI שלכם</h1>
+    <p class="sub">המדריך שהבטחתי בסרטון. בסוף תוכלו לשאול את ה-AI שלכם: ״קבעתי משהו עם משה ושכחתי להכניס ליומן?״</p>
+    <div class="doors">
+      <a class="door" href="#calendar">📅 היומן<small>כמה לחיצות, אפשר גם מהטלפון</small></a>
+      <a class="door" href="#whatsapp">💬 הוואטסאפ<small>שישה צעדים, מהמחשב</small></a>
+    </div>
+  </header>
+
+  <!-- ===== Calendar ===== -->
+  <section class="card" id="calendar">
+    <h2>📅 מחברים את היומן</h2>
+    <p class="lead">בחרו את ה-AI שלכם:</p>
+    <div class="tabs" role="tablist" aria-label="בחירת כלי">
+      <button class="tab" role="tab" type="button" id="tab-chatgpt" data-tab="chatgpt" aria-selected="true" aria-controls="p-chatgpt">ChatGPT</button>
+      <button class="tab" role="tab" type="button" id="tab-claude" data-tab="claude" aria-selected="false" aria-controls="p-claude">Claude</button>
+      <button class="tab" role="tab" type="button" id="tab-gemini" data-tab="gemini" aria-selected="false" aria-controls="p-gemini">Gemini</button>
+    </div>
+
+    <div class="panel show" id="p-chatgpt" role="tabpanel" aria-labelledby="tab-chatgpt">
+      <ol class="steps">
+        <li>בתפריט הצד של ChatGPT לחצו על <span class="ui">Plugins</span>.</li>
+        <li>בחרו <span class="ui">Google Calendar</span> ולחצו <span class="ui">Install plugin</span> או <span class="ui">Connect</span>.</li>
+        <li>היכנסו לחשבון Google שלכם וסמנו את כל ההרשאות.</li>
+        <li>בצ׳אט חדש שאלו: <div class="say"><span>מה יש לי מחר ביומן?</span><button class="copy" type="button">העתקה</button></div></li>
+      </ol>
+      <details class="path"><summary>היומן שלכם ב-Apple או ב-Outlook?</summary><div class="body">
+        <p>באותו מסך <span class="ui">Plugins</span> בחרו <span class="ui">Outlook Calendar</span> או <span class="ui">iCloud Calendar</span>. ב-iCloud יוצרים קודם <a href="https://support.apple.com/en-us/102654" target="_blank" rel="noopener">סיסמה ייעודית לאפליקציה</a> אצל Apple, ומזינים אותה בטופס החיבור.</p>
+      </div></details>
+      <details class="path"><summary>לא עובד?</summary><div class="body">
+        <ul class="plain"><li>לא רואים <span class="ui">Plugins</span>? עדכנו את האפליקציה, או חברו מהמחשב באתר <bdi>chatgpt.com</bdi>.</li><li>הוא לא פונה ליומן? הקלידו <span class="ui">@</span> ובחרו Google Calendar.</li></ul>
+        <p class="src"><a href="https://help.openai.com/en/articles/20001494-connecting-and-managing-app-accounts-in-chatgpt" target="_blank" rel="noopener">דף העזרה של OpenAI</a></p>
+      </div></details>
+    </div>
+
+    <div class="panel" id="p-claude" role="tabpanel" aria-labelledby="tab-claude">
+      <p style="margin-top:12px"><b>בטלפון:</b></p>
+      <ol class="steps">
+        <li>פתחו את האפליקציה של Claude ושאלו: <div class="say"><span>מה יש לי מחר ביומן?</span><button class="copy" type="button">העתקה</button></div></li>
+        <li>אשרו לו גישה ליומן. זהו.</li>
+      </ol>
+      <p style="margin-top:12px"><b>במחשב, עם Google Calendar:</b></p>
+      <ol class="steps">
+        <li>היכנסו אל <a href="https://claude.ai/customize/connectors" target="_blank" rel="noopener"><span class="ui">claude.ai/<wbr>customize/<wbr>connectors</span></a></li>
+        <li>בחרו <span class="ui">Google Calendar</span>, לחצו <span class="ui">Connect</span> ואשרו בחשבון Google.</li>
+        <li>בצ׳אט לחצו <span class="ui">+</span>, הפעילו את Google Calendar ושאלו.</li>
+      </ol>
+      <details class="path"><summary>היומן שלכם ב-Outlook?</summary><div class="body"><p>באותו דף בחרו <span class="ui">Microsoft 365</span> ואז <span class="ui">Personal account</span>. בחשבון של העבודה צריך אישור מהמחשוב.</p></div></details>
+      <details class="path"><summary>לא עובד?</summary><div class="body">
+        <p>הטלפון לא ביקש אישור? באייפון: ״הגדרות״, ״פרטיות ואבטחה״, ״לוחות שנה״. באנדרואיד: ״הגדרות״, ״אפליקציות״, Claude, ״הרשאות״. שם מפעילים את Claude.</p>
+        <p class="src"><a href="https://claude.com/docs/connectors/google/calendar" target="_blank" rel="noopener">דף העזרה של Anthropic</a></p>
+      </div></details>
+    </div>
+
+    <div class="panel" id="p-gemini" role="tabpanel" aria-labelledby="tab-gemini">
+      <ol class="steps">
+        <li>פתחו את Gemini עם חשבון Google שבו היומן שלכם.</li>
+        <li>שאלו: <div class="say"><span><bdi dir="ltr">@Google Calendar</bdi> מה יש לי מחר ביומן?</span><button class="copy" type="button">העתקה</button></div></li>
+        <li>אשרו לו לחבר את <span class="ui">Google Workspace</span>. זהו.</li>
+      </ol>
+      <details class="path"><summary>היומן שלכם ב-Apple או ב-Outlook?</summary><div class="body"><p>את אלה מחברים דרך ChatGPT או Claude. עברו ללשונית שלהם למעלה.</p></div></details>
+      <details class="path"><summary>לא עובד?</summary><div class="body">
+        <p>ודאו שההגדרה ״היסטוריה״ של Gemini פועלת. עדיין לא? ב-Gmail במחשב: ״הגדרות״, ״הצגת כל ההגדרות״, ״ניהול ההגדרות של התכונות החכמות ב-Workspace״, מפעילים את ״התכונות החכמות במוצרים אחרים של Google״ ושומרים.</p>
+        <p class="src"><a href="https://support.google.com/gemini/answer/15229592?hl=iw" target="_blank" rel="noopener">דף העזרה של Google</a></p>
+      </div></details>
+    </div>
+  </section>
+
+  <!-- ===== WhatsApp ===== -->
+  <section class="card" id="whatsapp">
+    <h2>💬 מחברים את הוואטסאפ</h2>
+    <p class="lead">עושים את זה פעם אחת מהמחשב, Mac או Windows. לא צריך לדעת לתכנת: ה-AI בונה את החיבור, אתם מעתיקים ומדביקים.</p>
+
+    <div class="step">
+      <h3><i>1</i>פותחים את Codex</h3>
+      <p>Codex הוא הצד של ChatGPT שיודע לעבוד על המחשב שלכם. הוא כלול גם בחשבון החינמי, עם מגבלת שימוש.</p>
+      <ol class="steps">
+        <li>הורידו את אפליקציית ChatGPT למחשב מ-<a href="https://chatgpt.com/download" target="_blank" rel="noopener"><bdi>chatgpt.com/download</bdi></a> והיכנסו לחשבון.</li>
+        <li>למעלה בצד שמאל לחצו על <span class="ui">ChatGPT</span> ובחרו <span class="ui">Codex</span>.
+          <div class="shots">
+            <figure><span class="pic"><img src="../gifs/calendar-to-ai/chatgpt-menu.png" alt="התפריט של ChatGPT, עם השם ChatGPT למעלה משמאל" width="660" height="762"><span class="ring" style="left:3%;top:34%;width:38%;height:19%"></span></span><figcaption>לוחצים כאן</figcaption></figure>
+            <figure><span class="pic"><img src="../gifs/calendar-to-ai/codex-menu.png" alt="אותו תפריט אחרי המעבר, עם השם Codex למעלה משמאל" width="666" height="728"><span class="ring" style="left:3%;top:41%;width:30%;height:19%"></span></span><figcaption>ככה זה נראה אחרי המעבר</figcaption></figure>
+          </div>
+        </li>
+        <li>לחצו <span class="ui">New chat</span>.</li>
+      </ol>
+      <p><b>יש לכם מנוי ל-Claude?</b> אפשר לעשות בדיוק את אותו הדבר באפליקציית Claude למחשב, בלשונית <span class="ui">Code</span>. כל שאר הצעדים זהים.</p>
+    </div>
+
+    <div class="step">
+      <h3><i>2</i>פותחים חשבון חינמי ב-Green API</h3>
+      <p>זה השירות שמעביר את ההודעות מהוואטסאפ שלכם ל-AI.</p>
+      <ol class="steps">
+        <li>היכנסו אל <a href="https://console.green-api.com" target="_blank" rel="noopener"><bdi>console.green-api.com</bdi></a>, הירשמו עם מייל והקלידו את הקוד שקיבלתם.</li>
+        <li>לחצו <span class="ui">Create an instance</span> ובחרו <span class="ui">Developer</span>, המסלול החינמי.</li>
+        <li>היכנסו ל-instance שנוצר והשאירו את הדף פתוח. עוד לא סורקים כלום.</li>
+      </ol>
+    </div>
+
+    <div class="step">
+      <h3><i>3</i>נותנים ל-Codex לבנות את החיבור</h3>
+      <p>העתיקו את ההנחיה, הדביקו בצ׳אט של Codex ושלחו. תוך כדי הוא יבקש אישור לשמור קבצים ולגשת לאינטרנט. אשרו, ותנו לו כמה דקות לעבוד.</p>
+      <div class="prompt"><button class="copy" type="button" data-src="wa-prompt">העתקת ההנחיה</button><pre id="wa-prompt">תבנה לי סקיל בשם whatsapp-read שקורא את הוואטסאפ שלי דרך Green API. קריאה בלבד: אל תכתוב שום קוד ששולח הודעות.
+
+איפה, בתיקיית הבית שלי:
+Codex: ~/.agents/skills/whatsapp-read
+Claude Code: ~/.claude/skills/whatsapp-read
+
+מה הוא יודע לעשות:
+1. למצוא איש קשר לפי שם. GET getContacts מחזיר לכל איש קשר id, name, contactName. לחפש בשני השמות, גם לפי חלק מהשם, ולהשתמש ב-id בתור chatId.
+2. לקרוא את ההודעות האחרונות איתו, שלי ושלו. POST getChatHistory עם chatId ו-count. השדה type הוא incoming או outgoing, והטקסט נמצא ב-textMessage או ב-extendedTextMessage.text.
+3. להראות מי כתב לי לאחרונה, שורה אחת לכל שיחה, עם שם, שעה והודעה אחרונה. GET lastIncomingMessages?minutes=1440, השם ב-senderContactName או ב-senderName.
+מבנה הכתובת: {GREEN_API_URL}/waInstance{GREEN_API_INSTANCE}/{method}/{GREEN_API_TOKEN}
+התיעוד: https://green-api.com/en/docs/api/
+
+איך: רק עם מה שכבר קיים במחשב, בלי להתקין כלום. תבדוק קודם מה יש.
+את הפרטים שלי תקרא מקובץ .env בתיקיית הסקיל, עם שלוש שורות: GREEN_API_URL, GREEN_API_INSTANCE, GREEN_API_TOKEN. תיצור אותו עם ערכים ריקים ותפתח לי אותו בעורך טקסט, כדי שאדביק שם. אל תבקש ממני את הערכים בצ׳אט ואל תדפיס אותם.
+
+כשאכתוב &quot;שמרתי&quot;: תפעיל ב-setSettings את incomingWebhook ואת outgoingMessageWebhook (yes), ותגיד לי לסרוק את קוד ה-QR באתר של Green API.
+כשאכתוב &quot;סרקתי&quot;: תבדוק ב-getStateInstance שהמצב authorized, תנסה באמת את שלוש הפקודות, תתקן אם משהו לא עובד, ותראה לי מי כתב לי לאחרונה.</pre></div>
+    </div>
+
+    <div class="step">
+      <h3><i>4</i>מדביקים שלושה פרטים</h3>
+      <p>ייפתח לכם קובץ קטן עם שלוש שורות. העתיקו לשם מהדף של Green API, אחרי סימן השווה:</p>
+      <table class="map"><tr><th>בקובץ</th><th>ב-Green API</th></tr>
+        <tr><td><span class="ui">GREEN_API_URL</span></td><td><span class="ui">apiUrl</span></td></tr>
+        <tr><td><span class="ui">GREEN_API_INSTANCE</span></td><td><span class="ui">idInstance</span></td></tr>
+        <tr><td><span class="ui">GREEN_API_TOKEN</span></td><td><span class="ui">apiTokenInstance</span></td></tr></table>
+      <p>שמרו את הקובץ, חזרו ל-Codex וכתבו:</p><div class="say"><span>שמרתי</span><button class="copy" type="button">העתקה</button></div>
+      <p>ה-token הוא כמו סיסמה: רק בקובץ, לא בצ׳אט.</p>
+    </div>
+
+    <div class="step">
+      <h3><i>5</i>סורקים עם הטלפון</h3>
+      <ol class="steps">
+        <li>בדף של Green API לחצו <span class="ui">Get QR</span>.</li>
+        <li>בוואטסאפ בטלפון: ״הגדרות״, ״מכשירים מקושרים״, ״קישור מכשיר״, וסורקים. בדיוק כמו וואטסאפ ווב.</li>
+        <li>חזרו ל-Codex וכתבו: <div class="say"><span>סרקתי</span><button class="copy" type="button">העתקה</button></div></li>
+      </ol>
+    </div>
+
+    <div class="step">
+      <h3><i>6</i>שואלים</h3>
+      <div class="say"><span>מי כתב לי היום בוואטסאפ?</span><button class="copy" type="button">העתקה</button></div>
+      <div class="say"><span>מה סיכמתי עם משה בהודעות האחרונות?</span><button class="copy" type="button">העתקה</button></div>
+      <p>ועכשיו השאלה מהסרטון. ב-Codex לחצו <span class="ui">Plugins</span> וחברו גם את <span class="ui">Google Calendar</span>, ואז:</p>
+      <div class="say"><span>קבעתי משהו עם משה ושכחתי להכניס ליומן?</span><button class="copy" type="button">העתקה</button></div>
+      <p>הוא מחפש בוואטסאפ, בודק ביומן וחוזר אליכם עם תשובה. עכשיו הוא עובד אצלכם.</p>
+      <details class="path"><summary>לא עובד?</summary><div class="body"><ul class="plain">
+        <li>קיבלתם שגיאה? הדביקו אותה ל-Codex ובקשו ממנו לתקן.</li>
+        <li>הרשימה ריקה? חכו כמה דקות אחרי הסריקה ונסו שוב.</li>
+        <li>החיבור התנתק? סרקו שוב את אותו קוד. לא מוחקים את ה-instance, כי יש רק אחד חינמי לכל חשבון.</li>
+      </ul></div></details>
+      <div class="note warn"><b>רק קוראים, לא שולחים</b>אל תשלחו הודעות דרך החיבור הזה. המסלול החינמי של Green API אמנם מאפשר לשלוח ל-3 אנשי קשר שונים בחודש, אבל אם מטא מזהה את זה, היא עלולה לחסום לכם את החשבון. ההנחיה בצעד 3 בונה חיבור שרק קורא.</div>
+    </div>
+  </section>
+
+  <footer>
+    <p>נתקעתם? כתבו לי בתגובות לסרטון באיזה צעד עצרתם.</p>
+    <p>בונים בינה · זכר עדינייב · דצמבר 2026</p>
+  </footer>
+</div>
+
+<script>
+function applyTheme(t){
+  t = (t === 'dark') ? 'dark' : 'light';
+  document.documentElement.dataset.theme = t;
+  try{ localStorage.setItem('guideTheme', t); }catch(e){}
+  var b = document.getElementById('btn-theme');
+  if(b) b.textContent = (t === 'light') ? '🌙' : '☀️';
+}
+function toggleTheme(){ applyTheme(document.documentElement.dataset.theme === 'light' ? 'dark' : 'light'); }
+
+function showTab(name){
+  document.querySelectorAll('.tab').forEach(function(t){ t.setAttribute('aria-selected', String(t.dataset.tab === name)); });
+  document.querySelectorAll('.panel').forEach(function(p){ p.classList.toggle('show', p.id === 'p-' + name); });
+}
+document.querySelectorAll('.tab').forEach(function(t){ t.addEventListener('click', function(){ showTab(t.dataset.tab); }); });
+document.querySelectorAll('.copy').forEach(function(btn){
+  btn.addEventListener('click', function(){
+    var src = btn.dataset.src ? document.getElementById(btn.dataset.src) : btn.parentElement.querySelector('span'), text = src.textContent, label = btn.dataset.src ? 'העתקת ההנחיה' : 'העתקה';
+    var flash = function(ok){
+      btn.textContent = ok ? 'הועתק' : 'סמנו והעתיקו';
+      btn.classList.toggle('done', ok);
+      setTimeout(function(){ btn.textContent = label; btn.classList.remove('done'); }, 1800);
+    };
+    var legacy = function(){
+      var ta = document.createElement('textarea'), ok = false;
+      ta.value = text; ta.readOnly = true;
+      ta.style.cssText = 'position:fixed;top:0;left:0;opacity:0;font-size:16px';
+      document.body.appendChild(ta);
+      ta.focus({ preventScroll: true }); ta.setSelectionRange(0, text.length);
+      try{ ok = document.execCommand('copy'); }catch(e){}
+      ta.remove(); btn.focus({ preventScroll: true });
+      if(!ok){ var rg = document.createRange(); rg.selectNodeContents(src); var s = getSelection(); s.removeAllRanges(); s.addRange(rg); }
+      flash(ok);
+    };
+    if(navigator.clipboard && navigator.clipboard.writeText){ navigator.clipboard.writeText(text).then(function(){ flash(true); }, legacy); }
+    else legacy();
+  });
+});
+window.addEventListener('beforeprint', function(){ document.querySelectorAll('details.path').forEach(function(d){ d.open = true; }); });
+(function(){
+  applyTheme(document.documentElement.dataset.theme);
+  var ai = (new URLSearchParams(location.search).get('ai') || '').toLowerCase();
+  if(document.getElementById('p-' + ai)) showTab(ai);
+})();
+</script>
+</body>
+</html>
